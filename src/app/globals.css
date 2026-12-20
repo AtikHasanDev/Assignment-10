@@ -1,7 +1,59 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/plus-jakarta-sans/index.css";
 
-@theme {
-  --color-forest: #14532d;
-  --color-cream: #fafaf5;
-  --color-harvest: #f59e0b;
+:root {
+  --background: #fafaf5;
+  --foreground: #17211b;
+  --primary: #14532d;
+  --primary-foreground: #fff;
+  --secondary: #e5f1dc;
+  --secondary-foreground: #204e2c;
+  --muted: #f0f2eb;
+  --muted-foreground: #505e54;
+  --accent: #fbb135;
+  --accent-foreground: #34240a;
+  --card: #fff;
+  --card-foreground: var(--foreground);
+  --popover: #fff;
+  --popover-foreground: var(--foreground);
+  --border: #d9e2d6;
+  --input: #829386;
+  --ring: #357649;
+  --destructive: #b42318;
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", Arial, sans-serif;
+  --font-heading: "Plus Jakarta Sans Variable", Arial, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * { @apply border-border; }
+  body { @apply bg-background font-sans text-foreground antialiased; }
+  h1, h2, h3, h4 { @apply font-heading font-bold tracking-tight text-balance; }
 }
