@@ -21,3 +21,12 @@ Only public URLs belong in the `NEXT_PUBLIC_*` settings.
 Run `npm run lint`, `npm run typecheck`, and `npm run build`. Use `npm start` to serve the production build.
 
 Built with Next.js App Router, React, TypeScript, Tailwind CSS and PostCSS.
+
+## Authentication foundation
+
+Run the API on port 5000 alongside the client. Use localhost for both so the browser can send the session cookie. Set NEXT_PUBLIC_API_URL and NEXT_PUBLIC_AUTH_URL to the Express origin, without a trailing /api path.
+
+- Use the helpers in src/lib/auth/client.ts for email registration, login and Google sign-in.
+- In client components, use useAuth() for the current user, pending state, refresh, logout and session-scoped Axios client. Use api.get("/api/auth/me") for protected data and publicApi for public data.
+- The auth provider waits for session restoration before redirecting private routes. The server enforces permissions on every protected API request.
+- Run npm test on Node.js 24 for routing and token handling tests.

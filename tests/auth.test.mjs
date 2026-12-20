@@ -1,0 +1,64 @@
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { createServer } from "node:http";
+import test from "node:test";
+import { createProtectedApi } from "../src/lib/api.ts";
+import { afterLogin, routeDecision } from "../src/lib/auth/routes.ts";
+
+test("guards apply to deep links, verification and guest-only pages", () => {
+  assert.equal(routeDecision("/batches/123"), "allow");
+  assert.equal(routeDecision("/dashboard/user/orders"), "login");
+  assert.equal(routeDecision("/payment/success"), "login");
+  for (const role of ["user", "operator", "admin"]) {
+    assert.equal(routeDecision("/dashboard/" + role, role), "allow");
+    assert.equal(routeDecision("/dashboard/profile", role), "allow");
+    assert.equal(routeDecision("/register", role), "signed-in");
+    assert.equal(routeDecision("/login", role), "signed-in");
+  }
+  assert.equal(routeDecision("/dashboard/admin/users", "operator"), "dashboard");
+  assert.equal(routeDecision("/dashboard/operator/add-batch", "operator"), "dashboard");
+  assert.equal(routeDecision("/dashboard/operator/add-batch", "operator", true), "allow");
+  assert.equal(routeDecision("/payment/cancel", "admin"), "dashboard");
+});
+
+test("return targets preserve local filters and reject unsafe redirects", () => {
+  const target = "/batches/123?kg=10#order";
+  assert.equal(afterLogin(target, "user"), target);
+  for (const unsafe of [null, "//example.com", "/\\example.com", "javascript:example", "/a/..//evil", "/login"]) {
+    assert.equal(afterLogin(unsafe, "admin"), "/dashboard/admin");
+  }
+});
+
+test("one token per session, single renewal, no retry on forbidden or missing session", async t => {
+  let tokens = 0;
+  let expired = 0;
+  let requests = 0;
+  const server = createServer((req, res) => {
+    res.setHeader("Content-Type", "application/json");
+    if (req.url === "/api/auth/token") {
+      tokens++;
+      if (tokens > 2) res.statusCode = 401;
+      return res.end(JSON.stringify({ token: "test" + tokens }));
+    }
+    requests++;
+    if (req.url === "/api/forbidden") res.statusCode = 403;
+    if (req.url === "/api/renew" && req.headers.authorization === "Bearer test1") res.statusCode = 401;
+    res.end(JSON.stringify({ header: req.headers.authorization }));
+  }).listen(0, "127.0.0.1");
+  t.after(() => server.close());
+  await once(server, "listening");
+  const base = "http://127.0.0.1:" + server.address().port;
+  const client = () => createProtectedApi(() => { expired++; }, base);
+  const api = client();
+  const pair = await Promise.all([api.get("/api/me"), api.get("/api/me")]);
+  assert.deepEqual(pair.map(r => r.data.header), ["Bearer test1", "Bearer test1"]);
+  assert.equal(tokens, 1);
+  assert.equal((await api.get("/api/renew")).data.header, "Bearer test2");
+  await assert.rejects(api.get("/api/forbidden"), { status: 403 });
+  await assert.rejects(api.get("https://example.org/api/me"), /relative/);
+  assert.equal(tokens, 2);
+  assert.equal(expired, 0);
+  await assert.rejects(client().get("/api/me"), { status: 401 });
+  assert.equal(expired, 1);
+  assert.equal(requests, 5);
+});
