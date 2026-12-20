@@ -10,7 +10,7 @@ export default function Home() {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <main className="relative isolate grid min-h-dvh place-items-center overflow-hidden px-6 pt-12 pb-[25vh] text-center">
+    <main className="relative isolate grid min-h-[calc(100dvh-4.5rem)] place-items-center overflow-hidden px-6 pt-12 pb-[25vh] text-center">
       <motion.div
         initial={{ y: 12 }}
         animate={{ y: 0 }}

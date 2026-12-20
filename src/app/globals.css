@@ -3,6 +3,9 @@
 @import "@fontsource-variable/inter/index.css";
 @import "@fontsource-variable/plus-jakarta-sans/index.css";
 
+@source "../components";
+@source "./";
+
 :root {
   --background: #fafaf5;
   --foreground: #17211b;
