@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer } from "node:http";
 import test from "node:test";
+import { signup, credentials } from "../src/lib/auth/form.ts";
 import { createProtectedApi } from "../src/lib/api.ts";
 import { afterLogin, routeDecision } from "../src/lib/auth/routes.ts";
 
@@ -61,4 +62,20 @@ test("one token per session, single renewal, no retry on forbidden or missing se
   await assert.rejects(client().get("/api/me"), { status: 401 });
   assert.equal(expired, 1);
   assert.equal(requests, 5);
+});
+
+test("signup validates buyer details, operator farm and password rules", () => {
+  const buyer = {
+    name: "Buyer", role: "user", email: "buyer@example.com",
+    password: "Rice12", phone: "01700000000", district: "Dhaka",
+  };
+  assert.ok(signup.safeParse(buyer).success);
+  for (const change of [{ role: "admin" }, { role: "operator" }, { name: " " },
+    { phone: "123" }, { district: "" }, { password: "rice12" },
+    { password: "RICE12" }, { password: "Ab" }]) {
+    assert.equal(signup.safeParse({ ...buyer, ...change }).success, false);
+  }
+  assert.ok(signup.safeParse({ ...buyer, role: "operator", farmName: "Rice Farm" }).success);
+  assert.ok(credentials.safeParse({ email: buyer.email, password: buyer.password }).success);
+  assert.equal(credentials.safeParse({ email: "invalid", password: "" }).success, false);
 });
