@@ -11,17 +11,18 @@ type Harvest = { _id: string; title: string; pricePerKg: number; availableKg: nu
 export function HarvestList() {
   const params = useSearchParams();
   const category = params.get("category") || undefined;
+  const search = params.get("search") || undefined;
   const page = Number(params.get("page") || 1);
   const { data, isPending, refetch } = useQuery({
-    queryKey: ["batches", category, page],
+    queryKey: ["batches", category, search, page],
     queryFn: async () => (await publicApi.get<{ batches: Harvest[]; totalPages: number }>("/api/batches", {
-      params: { category, page },
+      params: { category, search, page },
     })).data,
   });
-  const href = (page: number) => ({ pathname: "/batches", query: { ...(category && { category }), page } });
+  const href = (page: number) => ({ pathname: "/batches", query: { category, search, page } });
   return (
     <>
-      {category && <p className="mb-4">{category} · <Link className="underline" href="/batches">Show all</Link></p>}
+      {(category || search) && <p className="mb-4">{[category, search].filter(Boolean).join(" · ")} · <Link className="underline" href="/batches">Show all</Link></p>}
       {isPending ? <p role="status">Loading harvests…</p> : !data ?
         <Button onClick={() => refetch()}>Retry loading harvests</Button> :
         <>
