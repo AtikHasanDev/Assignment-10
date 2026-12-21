@@ -26,20 +26,20 @@ export default async function BatchDetails({ params, searchParams }: {
   const initialKg = typeof kg === "string" && quote(batch, kg) ? kg : String(batch.minOrderKg);
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-12">
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-8 sm:py-12">
       <Link href="/batches" className="text-primary underline">All harvests</Link>
-      <article className="mt-6 grid gap-8 md:grid-cols-2">
-        <div>
+      <article className="mt-6 grid gap-6 wrap-anywhere md:grid-cols-2 md:gap-8">
+        <div className="contents md:block">
           <Image unoptimized src={batch.image} width={800} height={600} alt={batch.cropName}
           className="aspect-[4/3] w-full rounded-2xl object-cover" />
-          <div className="mt-5 rounded-2xl bg-secondary p-5">
+          <div className="order-last rounded-2xl bg-secondary md:mt-5 p-5">
             <h2 className="text-xl text-primary">{batch.farmName}</h2>
             <p className="mt-1 text-muted-foreground">Operated by {batch.operatorName} · {batch.district}</p>
           </div>
         </div>
         <div>
           <p className="text-primary">{batch.category} · {batch.cropName}</p>
-          <h1 className="my-4 text-4xl">{batch.title}</h1>
+          <h1 className="my-4 text-3xl text-primary sm:text-4xl">{batch.title}</h1>
           <p>{batch.description}</p>
           <p className="my-5 text-xl font-bold text-primary">৳{batch.pricePerKg} / kg</p>
           <dl className="divide-y">

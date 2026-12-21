@@ -104,12 +104,12 @@ export default function MyBatches() {
                 </div>
                 <BatchStatus status={batch.status} />
               </div>
-              <dl className="my-5 grid grid-cols-2 gap-4 rounded-xl bg-secondary p-4 text-sm sm:grid-cols-3">
+              <dl className="my-5 grid gap-3 rounded-xl max-sm:*:flex max-sm:*:flex-wrap max-sm:*:justify-between max-sm:*:gap-x-2 bg-secondary p-4 text-sm sm:grid-cols-3">
                 <div><dt>Harvest date</dt><dd className="font-semibold">{harvestDate.format(new Date(batch.harvestDate))}</dd></div>
                 <div><dt>Sold / total kg</dt><dd className="font-semibold">{sold} / {batch.totalKg}</dd></div>
                 <div><dt>Price per kg</dt><dd className="font-semibold">{bdt.format(batch.pricePerKg)}</dd></div>
               </dl>
-              <div className="flex flex-wrap gap-2">
+              <div className="grid gap-2 min-[400px]:grid-cols-2 sm:flex sm:flex-wrap max-sm:[&>:last-child:nth-child(odd)]:col-span-full">
                 <Button asChild size="sm" variant="outline"><Link href={"/dashboard/operator/my-batches/" + batch._id}>View Orders</Link></Button>
                 {verified && !isError && <>
                   {canEdit && <Button size="sm" variant="outline" onClick={() => { setEditing(batch); window.scrollTo(0, 0); }}>Edit</Button>}

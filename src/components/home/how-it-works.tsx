@@ -26,7 +26,7 @@ const steps = [
 export function HowItWorks() {
   return (
     <section aria-labelledby="how-it-works" className="bg-secondary">
-      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-20">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-8 lg:py-20">
         <h2 id="how-it-works" className="text-center text-3xl text-primary sm:text-4xl">
           How KrishiHaat Works
         </h2>

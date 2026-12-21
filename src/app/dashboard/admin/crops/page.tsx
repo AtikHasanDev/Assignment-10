@@ -140,8 +140,8 @@ export default function ManageCrops() {
         <h1 className="text-3xl text-primary">Manage Crops</h1>
         <Button disabled={busy} onClick={() => setEditor({ type: "create" })}><Plus aria-hidden />Add crop</Button>
       </div>
-      <div className="mb-5 flex flex-wrap gap-3">
-        <input type="search" className="min-w-0 flex-1 rounded-xl border bg-card p-3" placeholder="Search crops"
+      <div className="mb-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <input type="search" className="min-w-0 rounded-xl border bg-card p-3" placeholder="Search crops"
           aria-label="Search crops" value={search} onChange={event => setSearch(event.target.value)} />
         <select className="rounded-xl border bg-card p-3" aria-label="Crop status" value={filter} onChange={event => setFilter(event.target.value)}>
           <option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option>
@@ -173,7 +173,7 @@ export default function ManageCrops() {
                   {crop.isActive ? "Active" : "Inactive"}
                 </span></td>
                 <td>
-                  <div className="flex flex-wrap gap-2" role="group" aria-label={"Actions for " + crop.name}>
+                  <div className="flex flex-wrap gap-2 max-sm:*:grow max-sm:*:px-2" role="group" aria-label={"Actions for " + crop.name}>
                     <Button size="sm" variant="outline" disabled={busy} onClick={() => setEditor({ type: "edit", crop })}>Edit</Button>
                     <Button size="sm" variant="outline" disabled={busy} onClick={() => change.mutate({ type: "toggle", crop })}>
                       {crop.isActive ? "Deactivate" : "Activate"}

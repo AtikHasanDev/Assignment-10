@@ -14,7 +14,7 @@ const social = [
 export function Footer() {
   return (
     <footer className="mt-auto bg-[#103e29] text-sm text-green-50/85">
-      <div className="mx-auto max-w-7xl px-6 sm:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-8">
         <div className="grid grid-cols-2 gap-x-6 gap-y-9 py-12 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr]">
           <div className="col-span-2 lg:col-span-1">
             <Brand className="text-white [&_svg]:rounded-full [&_svg]:ring-1 [&_svg]:ring-white/30" />

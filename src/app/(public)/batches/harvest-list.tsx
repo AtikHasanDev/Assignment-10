@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { Search, Sprout } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, Sprout } from "lucide-react";
 import { BatchCard } from "@/components/batch-card";
 import { categories } from "@/components/site/navigation";
 import { Button } from "@/components/ui/button";
@@ -107,19 +107,24 @@ export function HarvestList() {
           </ul>
           {data.totalPages > 1 && (
             <nav aria-label="Harvest pages" className="mt-10 flex flex-wrap items-center justify-center gap-2">
-              <Button variant="outline" className="px-3" disabled={page === 1}
-                onClick={() => router.push(marketplaceHref(filters, page - 1))}>Previous</Button>
+              <Button variant="outline" className="max-sm:size-11 max-sm:p-0 sm:px-3" disabled={page === 1}
+                onClick={() => router.push(marketplaceHref(filters, page - 1))}>
+                <ChevronLeft aria-hidden className="sm:hidden" /><span className="max-sm:sr-only">Previous</span>
+              </Button>
               {Array.from({ length: Math.min(5, data.totalPages) }, (_, i) =>
                 Math.max(1, Math.min(page - 2, data.totalPages - 4)) + i
               ).map(number => (
-                <Button asChild key={number} size="icon" variant={page === number ? "default" : "outline"}>
+                <Button asChild key={number} size="icon"
+                  className={Math.abs(number - page) > 1 ? "max-sm:hidden" : undefined} variant={page === number ? "default" : "outline"}>
                   <Link href={marketplaceHref(filters, number)} aria-current={page === number ? "page" : undefined}>
                     {number}
                   </Link>
                 </Button>
               ))}
-              <Button variant="outline" className="px-3" disabled={page === data.totalPages}
-                onClick={() => router.push(marketplaceHref(filters, page + 1))}>Next</Button>
+              <Button variant="outline" className="max-sm:size-11 max-sm:p-0 sm:px-3" disabled={page === data.totalPages}
+                onClick={() => router.push(marketplaceHref(filters, page + 1))}>
+                <ChevronRight aria-hidden className="sm:hidden" /><span className="max-sm:sr-only">Next</span>
+              </Button>
             </nav>
           )}
         </>

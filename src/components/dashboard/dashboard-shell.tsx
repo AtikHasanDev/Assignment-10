@@ -64,7 +64,7 @@ export function DashboardShell({ account, children, logout }: ShellProps) {
       <div className="flex h-full flex-col overflow-y-auto bg-card p-4">
         <div className="flex min-h-12 items-center justify-between px-1">
           <Brand className={small ? "[&_span]:hidden" : ""} />
-          {mobile && <button aria-label="Close dashboard menu" className="rounded-lg p-2 hover:bg-muted" onClick={close}><X /></button>}
+          {mobile && <button aria-label="Close dashboard menu" className="size-11 rounded-lg p-2 hover:bg-muted" onClick={close}><X /></button>}
         </div>
         <nav aria-label={role + " dashboard"} className="mt-8 grid gap-1">
           {!small && <p className="mb-2 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{role} dashboard</p>}
@@ -114,7 +114,7 @@ export function DashboardShell({ account, children, logout }: ShellProps) {
             className="hidden rounded-xl p-3 hover:bg-muted lg:block" onClick={() => setCompact(!compact)}>
             {compact ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
           </button>
-          <Link href="/" className="flex items-center gap-2 p-2 text-sm font-semibold text-primary hover:underline">
+          <Link href="/" className="flex min-h-11 min-w-11 items-center justify-center gap-2 p-2 text-sm font-semibold text-primary hover:underline">
             <House size={18} aria-hidden /><span className="max-sm:sr-only">Home</span>
           </Link>
           <Link href="/dashboard/profile" className="ml-auto flex min-w-0 items-center gap-3 rounded-xl p-1 hover:bg-muted">

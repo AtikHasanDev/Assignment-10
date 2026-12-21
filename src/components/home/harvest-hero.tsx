@@ -13,7 +13,7 @@ export function HarvestHero() {
   return (
     <section
       aria-labelledby="harvest-title"
-      className="mx-auto grid max-w-7xl items-center gap-10 overflow-hidden px-4 py-12 sm:px-8 md:min-h-[calc(100svh-4.5625rem)] md:grid-cols-[1.15fr_1fr] md:gap-8 md:py-16"
+      className="mx-auto grid max-w-7xl items-center gap-10 overflow-hidden px-4 py-12 sm:px-8 lg:min-h-[calc(100svh-4.5625rem)] md:grid-cols-[1.15fr_1fr] md:gap-8 md:py-16"
     >
       <motion.div
         initial={{ opacity: 0.85, y: 16 }}
