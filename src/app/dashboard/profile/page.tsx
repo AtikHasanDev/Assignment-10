@@ -1,4 +1,5 @@
 "use client";
+import { useFormError } from "@/components/ui/use-form-error";
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -19,7 +20,7 @@ export default function Profile() {
   const cache = useQueryClient();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useFormError("profile-error");
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
   const [failed, setFailed] = useState("");
   const districts = useQuery({

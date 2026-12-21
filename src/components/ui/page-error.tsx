@@ -1,8 +1,15 @@
+"use client";
+
+import { useEffect } from "react";
+import { toast } from "sonner";
 import { RefreshCw, Sprout } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 export function PageError({ retry, dashboard = false }: { retry: () => void; dashboard?: boolean }) {
+  useEffect(() => {
+    toast.error("Couldn’t load this page. Please try again.", { id: "page-error" });
+  }, []);
   return (
     <section className="grid min-h-[55dvh] flex-1 place-items-center px-4 py-14 text-center">
       <div role="alert">

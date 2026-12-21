@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
@@ -13,6 +14,9 @@ export function DescriptionWriter({ cropId, district, onInsert }: Props) {
   const { api } = useAuth();
   const [notes, setNotes] = useState("");
   const draft = useMutation({
+    onSuccess: () => toast.success("Draft ready for review."),
+    onError: error => toast.error(isAxiosError(error) && error.response?.status === 429
+      ? "Draft limit reached. Try again later." : "Couldn’t generate a draft. You can still write your own."),
     mutationFn: async () => {
       const { data } = await api.post<{ description: string }>("/api/ai/batch-description",
         { cropId, district, notes: notes.trim() }, { timeout: 50000 });

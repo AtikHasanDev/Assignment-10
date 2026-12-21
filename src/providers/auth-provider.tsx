@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth/client";
 import { createProtectedApi } from "@/lib/api";
@@ -37,6 +37,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
 function SessionScope({ children, session }: { children: React.ReactNode; session: SessionState }) {
   const [queries] = useState(() => new QueryClient({
+    queryCache: new QueryCache({
+      onError: (_, query) => {
+        const resource = String(query.queryKey[0]);
+        const names: Record<string, string> = {
+          order: "payment status", orders: "orders", "operator-orders": "batch orders",
+          batches: "harvest batches", dashboard: "dashboard figures", payments: "payments",
+          "admin-users": "users", crops: "crops", districts: "districts",
+        };
+        const name = names[resource] ?? "data";
+        toast.error("Couldn’t " + (query.state.data ? "refresh " : "load ") + name + ". Please try again.",
+          { id: "query-" + resource });
+      },
+    }),
     defaultOptions: { queries: { staleTime: 30_000, retry: false } },
   }));
   const [api] = useState(() => createProtectedApi(() => { void session.refetch(); }));
@@ -60,6 +73,17 @@ function SessionScope({ children, session }: { children: React.ReactNode; sessio
     }
   }, [blocked, decision, path, role, router, waiting]);
 
+  useEffect(() => {
+    if (session.isPending) return;
+    const url = new URL(window.location.href);
+    const result = url.searchParams.get("googleLogin");
+    if (!result) return;
+    url.searchParams.delete("googleLogin");
+    window.history.replaceState(window.history.state, "", url.href);
+    if (result === "complete" && user) toast.success("Signed in with Google.", { id: "google-login" });
+    if (result === "failed" && !user) toast.error("Google sign-in didn’t finish. Please try again.", { id: "google-login" });
+  }, [session.isPending, user]);
+
   async function logout() {
     try {
       const result = await authClient.signOut();
@@ -71,6 +95,10 @@ function SessionScope({ children, session }: { children: React.ReactNode; sessio
       toast.error("Could not sign out. Please try again.");
     }
   }
+
+  useEffect(() => {
+    if (blocked && unavailable) toast.error("Couldn’t check your session. Try again.", { id: "session" });
+  }, [blocked, unavailable]);
 
   if (blocked && unavailable) {
     return (

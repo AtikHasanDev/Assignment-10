@@ -39,9 +39,11 @@ export function login(email: string, password: string) {
 }
 
 export function loginWithGoogle(returnTo: string | null = null) {
-  const destination = afterLogin(returnTo, "user");
+  const destination = new URL(afterLogin(returnTo, "user"), window.location.origin);
+  destination.searchParams.set("googleLogin", "complete");
   return authClient.signIn.social({
     provider: "google",
-    callbackURL: new URL(destination, window.location.origin).href,
+    callbackURL: destination.href,
+    errorCallbackURL: new URL("/login?googleLogin=failed", window.location.origin).href,
   });
 }

@@ -1,4 +1,5 @@
 "use client";
+import { useFormError } from "@/components/ui/use-form-error";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -33,7 +34,7 @@ export function BatchForm({ batch, onClose }: { batch?: ManagedBatch; onClose?: 
   const [district, setDistrict] = useState(batch?.district || user?.district || "");
   const [description, setDescription] = useState(batch?.description || "");
   const [preview, setPreview] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useFormError("batch-form-error");
   const [busy, setBusy] = useState("");
   const uploaded = useRef<{ file: File; image: string } | null>(null);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
@@ -96,8 +97,9 @@ export function BatchForm({ batch, onClose }: { batch?: ManagedBatch; onClose?: 
       setBusy("");
       const status = isAxiosError(cause) ? cause.response?.status : undefined;
       if (status === 403) {
-        toast.error("Only verified operators can publish batches.");
+        setError("Only verified operators can manage batches.");
         void refresh();
+        return;
       }
       if (!batch && status === 404 && uploaded.current) void crops.refetch();
       setError(isAxiosError(cause) && cause.response?.data?.message ||

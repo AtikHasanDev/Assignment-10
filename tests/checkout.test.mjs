@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { transactionSummary, paymentHistory, checkoutDestination, checkoutError, paymentOutcome, transactionId } from "../src/lib/checkout.ts";
+import { refundMessage, transactionSummary, paymentHistory, checkoutDestination, checkoutError, paymentOutcome, transactionId } from "../src/lib/checkout.ts";
 
 test("checkout only redirects to sandbox with the reviewed amount", () => {
   const redirect = (GatewayPageURL, totalAmount = 120) => checkoutDestination({ GatewayPageURL, totalAmount }, 120);
@@ -59,4 +59,16 @@ test("transaction filters preserve all-time valid revenue and distinct attempts"
   }
   assert.deepEqual(transactionSummary([], ""), { totalRevenue: 0, rows: [] });
   assert.deepEqual(transactionSummary([payments[1]], "VALID"), { totalRevenue: 0, rows: [] });
+});
+
+test("payment messages distinguish sold-out refunds from other cancellations", () => {
+  assert.match(refundMessage("sold_out"), /sold out.*refund pending/i);
+  assert.match(refundMessage("insufficient_stock"), /not enough stock/i);
+  assert.match(refundMessage("unavailable"), /unavailable/i);
+  assert.doesNotMatch(refundMessage(undefined), /sold out/i);
+  const failed = { status: "failed", paymentStatus: "unpaid" };
+  assert.equal(paymentOutcome({ ...failed, paymentIssue: "cancelled" }, "success"), "cancel");
+  assert.equal(paymentOutcome({ ...failed, paymentIssue: "failed" }, "cancel"), "fail");
+  const refund = { status: "cancelled", paymentStatus: "refund_pending", paymentIssue: "sold_out" };
+  for (const path of ["success", "fail", "cancel"]) assert.equal(paymentOutcome(refund, path), "refund");
 });

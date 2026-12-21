@@ -1,5 +1,7 @@
 "use client";
+import { useFormError } from "@/components/ui/use-form-error";
 
+import { toast } from "sonner";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { isAxiosError } from "axios";
@@ -23,7 +25,7 @@ function DeliveryForm({ buyer, price, batchId, busy, setBusy }: {
   setBusy: (busy: boolean) => void;
 }) {
   const { api } = useAuth();
-  const [error, setError] = useState("");
+  const [error, setError] = useFormError("checkout-error");
   const [review, setReview] = useState<string[]>([]);
   async function checkout() {
     if (busy || !price) return;
@@ -39,7 +41,9 @@ function DeliveryForm({ buyer, price, batchId, busy, setBusy }: {
         setBusy(false);
         return;
       }
-      window.location.assign(checkoutDestination(data, price.total));
+      const destination = checkoutDestination(data, price.total);
+      toast.info("Order created. Opening SSLCommerz for payment…", { id: "checkout" });
+      window.location.assign(destination);
     } catch (error) {
       setError(checkoutError(isAxiosError(error) ? error.response?.status : undefined));
       setBusy(false);

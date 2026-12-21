@@ -47,7 +47,7 @@ function VerificationDialog({ member, close }: { member: Member; close: () => vo
       if (isAxiosError(error) && error.response?.status === 404) {
         toast.error("This operator is no longer available.");
         close();
-      }
+      } else toast.error("Could not confirm the verification change. Check the latest status.");
     },
     onSettled: () => {
       void cache.invalidateQueries({ queryKey: ["admin-users"] });

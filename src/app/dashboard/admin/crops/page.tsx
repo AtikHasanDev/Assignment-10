@@ -122,7 +122,10 @@ export default function ManageCrops() {
       if (action.type === "delete" || action.type === "toggle") {
         close();
         toast.error(message);
-      } else setFailure(message);
+      } else {
+        setFailure(message);
+        toast.error(message);
+      }
     },
     onSettled: () => cache.invalidateQueries({ queryKey: ["crops"] }),
   });

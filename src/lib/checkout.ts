@@ -8,6 +8,7 @@ export type BuyerOrder = {
   harvestDate: string;
   image: string;
   status: "pending" | "confirmed" | "dispatched" | "delivered" | "cancelled" | "failed";
+  paymentIssue?: "sold_out" | "insufficient_stock" | "unavailable" | "failed" | "cancelled";
   paymentStatus: "paid" | "unpaid" | "refund_pending";
 };
 
@@ -23,11 +24,23 @@ export function checkoutDestination(response: { GatewayPageURL: string; totalAmo
 }
 
 // The callback path is a hint. Only the authenticated order can confirm payment.
-export function paymentOutcome(order: Pick<BuyerOrder, "paymentStatus" | "status">, path: string) {
+export function paymentOutcome(order: Pick<BuyerOrder, "paymentStatus" | "status" | "paymentIssue">, path: string) {
   if (order.paymentStatus === "refund_pending") return "refund";
   if (order.paymentStatus === "paid") return "paid";
-  if (order.status === "failed") return path === "cancel" ? "cancel" : "fail";
+  if (order.status === "failed") {
+    const cancelled = order.paymentIssue ? order.paymentIssue === "cancelled" : path === "cancel";
+    return cancelled ? "cancel" : "fail";
+  }
   return "pending";
+}
+
+export function refundMessage(issue: BuyerOrder["paymentIssue"]) {
+  switch (issue) {
+    case "sold_out": return "Sold out — refund pending";
+    case "insufficient_stock": return "Not enough stock — refund pending";
+    case "unavailable": return "Harvest unavailable — refund pending";
+    default: return "Order cancelled — refund pending";
+  }
 }
 
 export function checkoutError(status?: number) {
