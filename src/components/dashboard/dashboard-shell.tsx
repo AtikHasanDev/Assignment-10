@@ -20,7 +20,7 @@ function menu(account: Account): Item[] {
   const tools: Record<Role, Item[]> = {
     user: [
       { label: "My Orders", icon: ShoppingBasket, href: root + "/orders" },
-      { label: "Payment History", icon: CreditCard },
+      { label: "Payment History", icon: CreditCard, href: root + "/payments" },
     ],
     operator: [
       { label: "Add a Batch", icon: CirclePlus, reason: account.isVerified ? undefined : "Locked" },

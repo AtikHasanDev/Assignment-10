@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkoutDestination, checkoutError, paymentOutcome, transactionId } from "../src/lib/checkout.ts";
+import { paymentHistory, checkoutDestination, checkoutError, paymentOutcome, transactionId } from "../src/lib/checkout.ts";
 
 test("checkout only redirects to sandbox with the reviewed amount", () => {
   const redirect = (GatewayPageURL, totalAmount = 120) => checkoutDestination({ GatewayPageURL, totalAmount }, 120);
@@ -27,4 +27,20 @@ test("order lookups require server-format IDs and missing configuration is expla
   assert.ok(!transactionId.test("../orders"));
   assert.match(checkoutError(503), /not configured/);
   assert.match(checkoutError(409), /no longer available/);
+});
+
+test("payment history matches transactions, preserves attempts and tolerates missing orders", () => {
+  const records = [
+    { tranId: "a", status: "VALID" },
+    { tranId: "b", status: "FAILED" },
+    { tranId: "a", status: "CANCELLED" },
+  ];
+  const orders = [
+    { tranId: "other", batchTitle: "Rice" },
+    { tranId: "a", batchTitle: "Mango", paymentStatus: "refund_pending" },
+  ];
+  const history = paymentHistory(records, orders);
+  assert.deepEqual(history.map(row => row.batchTitle), ["Mango", undefined, "Mango"]);
+  assert.deepEqual(history.map(row => row.refundPending), [true, false, false]);
+  assert.equal(paymentHistory(records).length, 3);
 });

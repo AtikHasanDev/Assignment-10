@@ -41,3 +41,25 @@ export function checkoutError(status?: number) {
     default: return "We couldn’t open checkout. Check My Orders before trying again.";
   }
 }
+
+export type BuyerPayment = {
+  _id: string;
+  tranId: string;
+  cropName: string;
+  amount: number;
+  cardType?: string;
+  status: "VALID" | "FAILED" | "CANCELLED";
+  createdAt: string;
+};
+
+export function paymentHistory(payments: BuyerPayment[], orders: BuyerOrder[] = []) {
+  const byTransaction = new Map(orders.map(order => [order.tranId, order]));
+  return payments.map(payment => {
+    const order = byTransaction.get(payment.tranId);
+    return {
+      ...payment,
+      batchTitle: order?.batchTitle,
+      refundPending: payment.status === "VALID" && order?.paymentStatus === "refund_pending",
+    };
+  });
+}

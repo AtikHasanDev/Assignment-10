@@ -79,3 +79,12 @@ test("signup validates buyer details, operator farm and password rules", () => {
   assert.ok(credentials.safeParse({ email: buyer.email, password: buyer.password }).success);
   assert.equal(credentials.safeParse({ email: "invalid", password: "" }).success, false);
 });
+
+test("buyer histories require a buyer session", () => {
+  for (const path of ["/dashboard/user/orders", "/dashboard/user/payments"]) {
+    assert.equal(routeDecision(path), "login");
+    assert.equal(routeDecision(path, "user"), "allow");
+    assert.equal(routeDecision(path, "operator"), "dashboard");
+    assert.equal(routeDecision(path, "admin"), "dashboard");
+  }
+});

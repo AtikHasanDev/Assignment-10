@@ -3,11 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useBuyerOrders } from "@/components/dashboard/use-buyer-orders";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/providers/auth-provider";
+import { bdt } from "@/lib/dashboard";
 import { harvestDate } from "@/lib/batches";
-import type { BuyerOrder } from "@/lib/checkout";
+
 
 const statuses = {
   pending: "bg-stone-100 text-stone-800",
@@ -24,47 +24,49 @@ const payments = {
 };
 
 export default function MyOrders() {
-  const { api } = useAuth();
   const [status, setStatus] = useState("");
-  const { data, isPending, refetch } = useQuery({
-    queryKey: ["orders", status], staleTime: 0,
-    queryFn: async ({ signal }) => (await api.get<BuyerOrder[]>("/api/orders", {
-      signal, params: { status: status || undefined },
-    })).data,
-  });
+  const { data, isPending, isError, isFetching, refetch } = useBuyerOrders(status);
 
   return (
     <>
-
       <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-4xl text-primary">My Orders</h1>
+        <div>
+          <h1 className="text-3xl text-primary">My Orders</h1>
+          <Link className="text-sm text-primary underline underline-offset-4" href="/dashboard/user/payments">View payment history</Link>
+        </div>
         <select aria-label="Order status" className="rounded-xl border bg-card p-3 capitalize"
           value={status} onChange={event => setStatus(event.target.value)}>
           <option value="">All orders</option>
           {Object.keys(statuses).map(name => <option key={name} value={name}>{name}</option>)}
         </select>
       </div>
-      {isPending ? <p role="status">Loading orders…</p> : !data ? (
-        <Button onClick={() => refetch()}>Retry loading orders</Button>
-      ) : !data.length ? (
-        <div className="space-y-5 py-12 text-center">
-          <p>{status ? "No orders match this status." : "You haven’t placed an order yet."}</p>
-          <Button asChild><Link href="/batches">Browse harvests</Link></Button>
+      {isPending && <p role="status">Loading orders…</p>}
+      {isError && <div role="alert" className="mb-4 flex flex-wrap items-center gap-3">
+        Couldn’t {data ? "refresh" : "load"} orders.
+        <Button disabled={isFetching} onClick={() => refetch()}>Try again</Button>
+      </div>}
+      {data && !data.length && (
+        <div className="space-y-5 rounded-2xl border bg-card p-10 text-center">
+          <p role="status">{status ? "No orders match this status." : "You haven’t placed an order yet."}</p>
+          {status ? <Button onClick={() => setStatus("")}>Show all orders</Button>
+            : <Button asChild><Link href="/batches">Browse harvests</Link></Button>}
         </div>
-      ) : (
+      )}
+      {data && data.length > 0 && (
         <ul className="grid gap-4">
           {data.map(order => (
-            <li key={order.tranId} className="flex flex-wrap items-center gap-5 rounded-2xl border bg-card p-5">
-              <Image unoptimized width={100} height={100} src={order.image} alt="" className="size-24 rounded-xl object-cover" />
-              <div className="grow space-y-1 wrap-anywhere">
+            <li key={order.tranId} className="grid min-w-0 gap-4 rounded-2xl border bg-card p-5 sm:grid-cols-[auto_1fr] xl:grid-cols-[auto_1fr_auto] xl:items-center">
+              <Image unoptimized width={120} height={120} src={order.image} alt="" className="h-40 w-full rounded-xl object-cover sm:size-28" />
+              <div className="min-w-0 space-y-1 wrap-anywhere">
                 <h2 className="text-lg">{order.batchTitle}</h2>
                 <p>{order.farmName}</p>
                 <p className="text-sm text-muted-foreground">Harvest on {harvestDate.format(new Date(order.harvestDate))}</p>
-                <p className="font-semibold">{order.quantityKg} kg · ৳{order.totalAmount.toFixed(2)}</p>
+                <p className="font-semibold tabular-nums">{order.quantityKg} kg · {bdt.format(order.totalAmount)}</p>
+                <p className="text-xs text-muted-foreground">Transaction ID <span className="select-all font-mono">{order.tranId}</span></p>
               </div>
-              <div className="flex flex-wrap gap-2 text-sm font-medium capitalize">
-                <span className={`rounded-full px-3 py-1 ${statuses[order.status]}`}>{order.status}</span>
-                <span className={`rounded-full px-3 py-1 ${payments[order.paymentStatus]}`}>{order.paymentStatus.replace("_", " ")}</span>
+              <div className="flex flex-wrap gap-2 text-sm font-medium capitalize sm:col-span-2 xl:col-span-1">
+                <span className={`rounded-full px-3 py-1 ${statuses[order.status]}`}><span className="sr-only">Order status </span>{order.status}</span>
+                <span className={`rounded-full px-3 py-1 ${payments[order.paymentStatus]}`}><span className="sr-only">Payment status </span>{order.paymentStatus.replace("_", " ")}</span>
               </div>
             </li>
           ))}
