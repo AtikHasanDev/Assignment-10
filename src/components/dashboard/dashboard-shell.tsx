@@ -23,7 +23,7 @@ function menu(account: Account): Item[] {
       { label: "Payment History", icon: CreditCard, href: root + "/payments" },
     ],
     operator: [
-      { label: "Add a Batch", icon: CirclePlus, reason: account.isVerified ? undefined : "Locked" },
+      { label: "Add a Batch", icon: CirclePlus, href: account.isVerified ? root + "/add-batch" : undefined, reason: "Locked" },
       { label: "My Batches", icon: Layers },
     ],
     admin: [
