@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { latestAvailable, harvestDate } from "../src/lib/batches.ts";
+import { batchActions, harvestInput, latestAvailable, harvestDate } from "../src/lib/batches.ts";
 
 const batch = (_id, availableKg = 1, status = "open") => ({ _id, status, availableKg });
 
@@ -19,4 +19,21 @@ test("returns an empty list when all stock is gone", async () => {
 
 test("shows the harvest date in Bangladesh", () => {
   assert.equal(harvestDate.format(new Date("2027-01-18T18:00:00Z")), "19 Jan 2027");
+});
+
+test("operator controls respect sales, transitions and final states", () => {
+  const actions = (status, availableKg = 3) => batchActions({ status, totalKg: 10, availableKg });
+  assert.deepEqual(actions("open"), { sold: 7, canEdit: true, canDelete: false, next: "dispatched" });
+  assert.equal(actions("open", 10).canDelete, true);
+  assert.deepEqual(actions("dispatched"), { sold: 7, canEdit: false, canDelete: false, next: "delivered" });
+  for (const status of ["delivered", "cancelled"]) {
+    assert.equal(actions(status).next, null);
+    assert.equal(actions(status).canEdit, false);
+  }
+  assert.equal(actions("delivered").canDelete, false);
+  assert.equal(actions("cancelled").canDelete, true);
+});
+
+test("operator edit date uses the Bangladesh harvest day", () => {
+  assert.equal(harvestInput("2026-12-31T18:00:00.000Z"), "2027-01-01");
 });

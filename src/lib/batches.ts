@@ -28,3 +28,26 @@ export async function latestAvailable<T extends Pick<Batch, "_id" | "status" | "
     if (!batches.length || page >= totalPages) return [...selected.values()];
   }
 }
+
+export type ManagedBatch = Batch & {
+  cropId: string;
+  description: string;
+  totalKg: number;
+  minOrderKg: number;
+  deliveryCharge: number;
+  status: "open" | "dispatched" | "delivered" | "cancelled";
+};
+
+export function batchActions(batch: Pick<ManagedBatch, "status" | "totalKg" | "availableKg">) {
+  const sold = batch.totalKg - batch.availableKg;
+  return {
+    sold,
+    canEdit: batch.status === "open",
+    canDelete: sold === 0 || batch.status === "cancelled",
+    next: batch.status === "open" ? "dispatched" : batch.status === "dispatched" ? "delivered" : null,
+  } as const;
+}
+
+export function harvestInput(value: string) {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Dhaka" }).format(new Date(value));
+}

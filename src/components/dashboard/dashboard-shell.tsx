@@ -24,7 +24,7 @@ function menu(account: Account): Item[] {
     ],
     operator: [
       { label: "Add a Batch", icon: CirclePlus, href: account.isVerified ? root + "/add-batch" : undefined, reason: "Locked" },
-      { label: "My Batches", icon: Layers },
+      { label: "My Batches", icon: Layers, href: root + "/my-batches" },
     ],
     admin: [
       { label: "Manage Crops", icon: Sprout },
@@ -69,7 +69,7 @@ export function DashboardShell({ account, children, logout }: ShellProps) {
         <nav aria-label={role + " dashboard"} className="mt-8 grid gap-1">
           {!small && <p className="mb-2 px-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{role} dashboard</p>}
           {menu(account).map(({ label, icon: Icon, href, reason }) => {
-            const active = path === href;
+            const active = path === href || (href !== dashboard(account.role) && !!href && path.startsWith(href + "/"));
             const content = <><Icon size={20} aria-hidden /><span className={small ? "sr-only" : ""}>{label}</span></>;
             return href ? (
               <Link key={label} href={href} title={small ? label : undefined} onClick={close}

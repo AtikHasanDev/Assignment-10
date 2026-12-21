@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { batchFields, earliestHarvest, photoError } from "../src/lib/batch-form.ts";
+import { batchSchema, batchFields, earliestHarvest, photoError } from "../src/lib/batch-form.ts";
 
 test("earliest harvest advances at Bangladesh midnight", () => {
   assert.equal(earliestHarvest(Date.parse("2026-12-31T17:59:59Z")), "2027-01-01");
@@ -12,6 +12,9 @@ test("batch form validates quantities, prices and dates and excludes ownership f
     cropId: "a".repeat(24), title: " Mango ", description: "Fresh mangoes", district: "Dhaka",
     harvestDate: earliestHarvest(), totalKg: "5", minOrderKg: "5", pricePerKg: "120.50", deliveryCharge: "10",
   };
+  const edit = batchSchema("2020-01-01");
+  assert.ok(edit.safeParse({ ...input, harvestDate: "2020-01-01" }).success);
+  assert.equal(edit.safeParse({ ...input, harvestDate: "2020-01-02" }).success, false);
   const output = batchFields.parse({ ...input, operatorEmail: "other", status: "open" });
   assert.equal(output.title, "Mango");
   assert.equal(output.pricePerKg, 120.5);
