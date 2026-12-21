@@ -1,4 +1,5 @@
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -81,14 +82,12 @@ export function HarvestList() {
       {districts.isError && <button className="mt-3 underline" onClick={() => districts.refetch()}>Retry loading districts</button>}
       <div className="my-6 flex flex-wrap items-center justify-between gap-3 text-sm">
         <p role="status" className="text-muted-foreground">
-          {isPending ? "Loading harvests…" : data ? `${data.total} open ${data.total === 1 ? "batch" : "batches"}` : "Couldn’t load harvests."}
+          {isPending ? null : data ? `${data.total} open ${data.total === 1 ? "batch" : "batches"}` : "Couldn’t load harvests."}
         </p>
         {params.size > 0 && <Link href="/batches" className="font-semibold text-primary underline">Reset filters</Link>}
       </div>
       {isPending ? (
-        <div aria-hidden className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map(id => <div key={id} className="h-96 rounded-2xl bg-muted motion-safe:animate-pulse" />)}
-        </div>
+        <Skeleton layout="harvests" label="Loading harvests…" />
       ) : !data ? (
         <Button onClick={() => refetch()}>Try again</Button>
       ) : !data.batches.length ? (

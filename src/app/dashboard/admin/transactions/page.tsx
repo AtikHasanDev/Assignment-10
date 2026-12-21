@@ -1,4 +1,5 @@
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -54,7 +55,7 @@ export default function Transactions() {
           {isError ? "Retry" : "Refresh"}
         </Button>
       </div>
-      {isPending && <p role="status">Loading transactions…</p>}
+      {isPending && <Skeleton label="Loading transactions…" />}
       {isError && <p role="alert" className="mb-4 text-destructive">
         {data ? "Refresh failed. Showing the last available figures." : "Couldn’t load transactions. Please retry."}
       </p>}

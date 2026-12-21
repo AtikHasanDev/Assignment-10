@@ -1,4 +1,5 @@
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -45,7 +46,7 @@ export function SeasonalCrops() {
           </label>
         )}
       </div>
-      {isPending ? <p role="status">Loading the crop calendar…</p> : !crops ? (
+      {isPending ? <Skeleton layout="crops" label="Loading the crop calendar…" /> : !crops ? (
         <Button onClick={() => refetch()}>Retry loading crops</Button>
       ) : (
         <div aria-live="polite">

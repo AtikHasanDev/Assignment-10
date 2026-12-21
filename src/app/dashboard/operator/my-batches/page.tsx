@@ -1,4 +1,5 @@
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -87,7 +88,7 @@ export default function MyBatches() {
         {verified && <Button asChild><Link href="/dashboard/operator/add-batch">Add a Batch</Link></Button>}
       </div>
       {!verified && <p className="mb-5 rounded-xl bg-amber-100 p-4 text-amber-950">Verification is required to manage batches.</p>}
-      {isPending && <p role="status">Loading batches…</p>}
+      {isPending && <Skeleton label="Loading batches…" />}
       {isError && <p role="alert">Couldn’t load batches. <Button onClick={() => refetch()}>Retry</Button></p>}
       {data?.length === 0 && <p className="rounded-2xl border bg-card p-10 text-center">You haven’t published any batches yet.</p>}
       <ul className="grid gap-4">

@@ -1,4 +1,5 @@
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -143,7 +144,7 @@ export default function ManageCrops() {
           <option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option>
         </select>
       </div>
-      {isPending && <p role="status">Loading crops…</p>}
+      {isPending && <Skeleton label="Loading crops…" />}
       {isError && <div role="alert">Couldn’t load crops. <Button onClick={() => refetch()}>Retry</Button></div>}
       {rows?.length === 0 && <p role="status" className="rounded-2xl border bg-card p-8 text-center">
         {data?.length ? "No crops match your filters." : "Add your first crop to start the catalogue."}

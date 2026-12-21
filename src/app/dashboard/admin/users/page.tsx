@@ -1,4 +1,5 @@
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -104,7 +105,7 @@ export default function ManageUsers() {
           {Object.entries(roleNames).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </div>
-      {isPending && <p role="status">Loading users…</p>}
+      {isPending && <Skeleton label="Loading users…" />}
       {isError && <div role="alert" className="mb-4 flex flex-wrap items-center gap-3">
         Couldn’t load the latest users. <Button disabled={isFetching} onClick={() => refetch()}>Retry</Button>
       </div>}

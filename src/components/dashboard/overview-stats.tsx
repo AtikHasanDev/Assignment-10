@@ -1,4 +1,5 @@
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
@@ -45,7 +46,7 @@ export function OverviewStats({ role, email }: { role: Role; email: string }) {
       (await api.get<Buyer | Operator | Admin>("/api/" + role + "/stats", { signal })).data,
     staleTime: 0,
   });
-  if (isPending) return <p role="status" className="mt-6">Loading statistics…</p>;
+  if (isPending) return <div className="mt-6"><Skeleton layout="metrics" label="Loading statistics…" /></div>;
   return (
     <>
       {isError && <div role="alert" className="mt-6 flex flex-wrap items-center gap-4">

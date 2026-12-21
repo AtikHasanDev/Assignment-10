@@ -1,4 +1,5 @@
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -27,7 +28,7 @@ export function OpenHarvests() {
           Browse all harvests <ArrowRight size={18} aria-hidden />
         </Link>
       </div>
-      {isPending ? <p role="status">Loading open harvests…</p> : !data ? (
+      {isPending ? <Skeleton layout="harvests" label="Loading open harvests…" /> : !data ? (
         <div role="alert">
           <p className="mb-4">We couldn’t load the harvests.</p>
           <Button onClick={() => refetch()}>Try again</Button>

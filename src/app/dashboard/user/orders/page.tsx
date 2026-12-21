@@ -1,4 +1,5 @@
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -40,7 +41,7 @@ export default function MyOrders() {
           {Object.keys(statuses).map(name => <option key={name} value={name}>{name}</option>)}
         </select>
       </div>
-      {isPending && <p role="status">Loading orders…</p>}
+      {isPending && <Skeleton label="Loading orders…" />}
       {isError && <div role="alert" className="mb-4 flex flex-wrap items-center gap-3">
         Couldn’t {data ? "refresh" : "load"} orders.
         <Button disabled={isFetching} onClick={() => refetch()}>Try again</Button>

@@ -1,4 +1,5 @@
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -35,7 +36,7 @@ export default function PaymentHistory() {
           {Object.keys(paymentBadges).map(name => <option key={name}>{name}</option>)}
         </select>
       </div>
-      {isPending && <p role="status">Loading payments…</p>}
+      {isPending && <Skeleton label="Loading payments…" />}
       {isError && <div role="alert" className="mb-4 flex flex-wrap items-center gap-3">
         Couldn’t {data ? "refresh" : "load"} payments.
         <Button disabled={isFetching} onClick={() => refetch()}>Try again</Button>

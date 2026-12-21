@@ -1,4 +1,5 @@
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -34,9 +35,9 @@ export default function BatchOrders() {
       <h1 className="my-5 text-3xl text-primary wrap-anywhere">{batch?.title ?? "Batch orders"}</h1>
       {batches.isError || orders.isError ? (
         <Button onClick={() => { void batches.refetch(); if (batch) void orders.refetch(); }}>Retry loading orders</Button>
-      ) : batches.isPending ? <p role="status">Loading batch…</p>
+      ) : batches.isPending ? <Skeleton label="Loading batch…" />
         : !batch ? <p>Batch unavailable.</p>
-        : orders.isPending ? <p role="status">Loading orders…</p> : (
+        : orders.isPending ? <Skeleton label="Loading orders…" /> : (
           <>
             <dl className="mb-6 grid grid-cols-2 gap-4 rounded-2xl bg-secondary p-5 lg:grid-cols-4">
               <div><dt>Total orders</dt><dd>{rows.length}</dd></div>

@@ -1,4 +1,5 @@
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import Image from "next/image";
 import { useState } from "react";
@@ -60,7 +61,7 @@ export default function AllBatches() {
         <div>
           <h1 className="text-3xl text-primary">All Batches</h1>
           <p className="mt-1 text-sm text-muted-foreground" role="status">
-            {isPending ? "Loading harvests…" : data && (data.length === 1 ? "1 batch" : data.length + " batches")}
+            {data && (data.length === 1 ? "1 batch" : data.length + " batches")}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -75,6 +76,7 @@ export default function AllBatches() {
           </Button>
         </div>
       </div>
+      {isPending && <Skeleton label="Loading harvests…" />}
       {isError && <p role="alert" className="mb-4 text-destructive">
         {data ? "Refresh failed. Showing the last available results." : "Couldn’t load harvest batches. Please retry."}
       </p>}
