@@ -42,3 +42,12 @@ The client calls the protected Express endpoint `POST /api/ai/batch-description`
 Sign in as a buyer and open **Harvest Batches → View Details** or a paid order under **Dashboard → My Orders**. Choose **Get Gemini tips** for storage recommendations and two simple recipes with ingredients and instructions. Generation is optional and never changes an order.
 
 The client sends a batch ID to the protected Express endpoint POST /api/ai/kitchen-tips. Only the crop name and category are shared with Gemini. The server uses the existing Gemini configuration. If the quota is exhausted, try again later.
+
+## Deployment checklist
+
+1. Reserve the client and API HTTPS origins. Prefer sibling hosts on the same site to keep session cookies working. Use bare origins without paths or trailing slashes.
+2. On the Express host, set CLIENT_URL to the client origin. This controls both CORS and Better Auth trusted origins. Set BETTER_AUTH_URL and PAYMENT_SERVER_URL to the API origin. Register the API origin plus /api/auth/callback/google with Google. Keep all provider credentials and database settings on the server.
+3. Build the server with npm ci and npm run build on Node 24. Start with npm start and include public/harvest. Check /api/health/ready. Follow the server README for migrating demo image URLs after deployment.
+4. Before building Next.js, set NEXT_PUBLIC_SITE_URL to the client origin and both NEXT_PUBLIC_API_URL and NEXT_PUBLIC_AUTH_URL to the API origin. Use host environment settings or a private .env.production.local file. Run npm run check:deploy for configuration and npm run check:deploy -- --live for database readiness and credentialed CORS. These checks do not change data.
+5. Use npm ci and npm run build on the client host. Rebuild after public URL changes. Test direct links and refresh My Orders while signed in. Verify Google login, buyer Gemini tips, operator uploads and admin dashboards.
+6. Run a sandbox checkout for success, failure and cancellation. Verify the gateway can POST to the API under /api/payment/ for success, fail, cancel and ipn. Confirm the result screen and order history agree and stock changes only once.
