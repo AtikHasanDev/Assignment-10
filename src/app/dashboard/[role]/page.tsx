@@ -1,28 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
 import { useAuth } from "@/providers/auth-provider";
+import { Button } from "@/components/ui/button";
 
 export default function Dashboard() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   if (!user) return null;
+  const buyer = !user.role || user.role === "user";
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-5 p-6">
-      <p className="font-semibold text-primary">
-        {user.role === "operator" ? "Operator" : user.role === "admin" ? "Admin" : "Buyer"} dashboard
-      </p>
-      <h1 className="text-4xl">Welcome, {user.name}</h1>
-      {user.role === "operator" && !user.isVerified && (
-        <p className="rounded-lg bg-amber-100 p-4">
-          Your account is waiting for admin verification. You can create batches after you are verified.
-        </p>
-      )}
-      <div className="flex flex-wrap gap-3">
-        {(!user.role || user.role === "user") && <Button asChild><Link href="/dashboard/user/orders">My Orders</Link></Button>}
-        <Button asChild><Link href="/">Back to home</Link></Button>
-        <Button variant="outline" onClick={logout}>Sign out</Button>
-      </div>
-    </main>
+    <>
+      <h1 className="text-3xl text-primary">Overview</h1>
+      <section className="mt-6 space-y-5 rounded-2xl bg-secondary p-6 sm:p-9">
+        <h2 className="text-2xl wrap-anywhere">Welcome, {user.name}</h2>
+        {user.role === "operator" && !user.isVerified && (
+          <p role="status" className="rounded-xl bg-amber-100 p-4 text-amber-950">
+            Your account is waiting for admin verification. You can create batches after you are verified.
+          </p>
+        )}
+        <div className="flex flex-wrap gap-3">
+          {buyer && <Button asChild><Link href="/dashboard/user/orders">My Orders <ArrowRight aria-hidden /></Link></Button>}
+          <Button asChild variant={buyer ? "outline" : "default"}>
+            <Link href={buyer ? "/batches" : "/dashboard/profile"}>{buyer ? "Browse harvests" : "View profile"}</Link>
+          </Button>
+        </div>
+      </section>
+    </>
   );
 }

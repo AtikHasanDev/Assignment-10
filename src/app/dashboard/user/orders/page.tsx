@@ -34,9 +34,9 @@ export default function MyOrders() {
   });
 
   return (
-    <main className="mx-auto max-w-5xl px-5 py-12">
-      <Link className="text-primary underline" href="/dashboard/user">Buyer dashboard</Link>
-      <div className="my-7 flex flex-wrap items-center justify-between gap-4">
+    <>
+
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-4xl text-primary">My Orders</h1>
         <select aria-label="Order status" className="rounded-xl border bg-card p-3 capitalize"
           value={status} onChange={event => setStatus(event.target.value)}>
@@ -70,6 +70,6 @@ export default function MyOrders() {
           ))}
         </ul>
       )}
-    </main>
+    </>
   );
 }
