@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { isAxiosError } from "axios";
+import { checkoutDestination, checkoutError } from "@/lib/checkout";
 import { useQuery } from "@tanstack/react-query";
 import { Minus, Plus } from "lucide-react";
 import { useAuth } from "@/providers/auth-provider";
@@ -13,8 +15,36 @@ const money = new Intl.NumberFormat("en-BD", { maximumFractionDigits: 2 });
 const field = "mt-1 block w-full rounded-xl border border-input bg-card p-3 text-base font-normal read-only:bg-muted";
 type Buyer = { name: string; email: string; phone?: string | null; address?: string | null; district?: string | null };
 
-function DeliveryForm({ buyer, total }: { buyer: Buyer; total?: number }) {
+function DeliveryForm({ buyer, price, batchId, busy, setBusy }: {
+  buyer: Buyer;
+  price: ReturnType<typeof quote>;
+  batchId: string;
+  busy: boolean;
+  setBusy: (busy: boolean) => void;
+}) {
+  const { api } = useAuth();
+  const [error, setError] = useState("");
   const [review, setReview] = useState<string[]>([]);
+  async function checkout() {
+    if (busy || !price) return;
+    setBusy(true);
+    setError("");
+    try {
+      const [buyerPhone, deliveryAddress, deliveryDistrict] = review;
+      const { data } = await api.post("/api/orders", {
+        batchId, quantityKg: price.kg, buyerPhone, deliveryAddress, deliveryDistrict,
+      }, { timeout: 30000 });
+      if (data?.totalAmount !== price.total) {
+        setError("The price changed. Refresh this batch to review the new total before paying.");
+        setBusy(false);
+        return;
+      }
+      window.location.assign(checkoutDestination(data, price.total));
+    } catch (error) {
+      setError(checkoutError(isAxiosError(error) ? error.response?.status : undefined));
+      setBusy(false);
+    }
+  }
   const districts = useQuery({
     queryKey: ["districts"], staleTime: Infinity,
     queryFn: async () => (await publicApi.get<string[]>("/api/districts")).data,
@@ -23,7 +53,7 @@ function DeliveryForm({ buyer, total }: { buyer: Buyer; total?: number }) {
   return (
     <form className="mt-6 grid gap-4 text-sm font-medium" onSubmit={event => {
       event.preventDefault();
-      if (total === undefined) return;
+      if (!price || busy || review.length) return;
       const fields = new FormData(event.currentTarget);
       setReview(["phone", "address", "district"].map(key => String(fields.get(key)).trim()));
     }}>
@@ -49,14 +79,21 @@ function DeliveryForm({ buyer, total }: { buyer: Buyer; total?: number }) {
             defaultValue={buyer.address ?? ""} maxLength={500}
             onChange={event => event.target.setCustomValidity(event.target.value.trim() ? "" : "Enter your delivery address.")} />
         </label>
-        <Button type="submit" disabled={!districts.data || total === undefined}>Review pre-order</Button>
+        <Button type="submit" disabled={!districts.data || !price}>Review pre-order</Button>
       </fieldset>
       {review.length > 0 && (
         <div className="space-y-3 rounded-xl bg-secondary p-5 wrap-anywhere" role="status">
           <p>{buyer.name} · {buyer.email}</p>
           <p>{review.join(", ")}</p>
-          <p>Review only. Checkout is unavailable. No order has been placed or payment taken.</p>
-          <Button type="button" variant="outline" onClick={() => setReview([])}>Edit delivery details</Button>
+          <p>Continue to SSLCommerz sandbox to complete your test payment.</p>
+          <Button type="button" className="w-full" disabled={busy || !price} onClick={checkout}>
+            {busy ? "Opening checkout…" : price ? "Pay ৳" + money.format(price.total) : "Check quantity"}
+          </Button>
+          {error && <div role="alert" className="text-destructive">
+            <p>{error}</p>
+            <Link href="/dashboard/user/orders" className="underline">My Orders</Link>
+          </div>}
+          <Button type="button" variant="outline" disabled={busy} onClick={() => { setReview([]); setError(""); }}>Edit delivery details</Button>
         </div>
       )}
     </form>
@@ -66,6 +103,7 @@ function DeliveryForm({ buyer, total }: { buyer: Buyer; total?: number }) {
 export function PreOrder({ batch, initialKg }: { batch: OrderBatch; initialKg: string }) {
   const { user, pending } = useAuth();
   const [quantity, setQuantity] = useState(initialKg);
+  const [busy, setBusy] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [now, setNow] = useState(0);
   useEffect(() => {
@@ -101,13 +139,13 @@ export function PreOrder({ batch, initialKg }: { batch: OrderBatch; initialKg: s
             <label htmlFor="kg" className="font-semibold">Quantity (kg)</label>
             <div className="flex items-center gap-2">
               <Button variant="outline" size="icon" aria-label="Decrease quantity"
-                disabled={!price || price.kg <= batch.minOrderKg} onClick={() => setQuantity(String(Number(quantity) - 1))}><Minus /></Button>
-              <input id="kg" className="h-11 w-24 rounded-xl border border-input bg-card text-center"
+                disabled={busy || !price || price.kg <= batch.minOrderKg} onClick={() => setQuantity(String(Number(quantity) - 1))}><Minus /></Button>
+              <input disabled={busy} id="kg" className="h-11 w-24 rounded-xl border border-input bg-card text-center"
                 type="number" inputMode="numeric" min={batch.minOrderKg} max={batch.availableKg} step={1}
                 value={quantity} onChange={event => setQuantity(event.target.value)} aria-invalid={!price}
                 aria-describedby={price ? undefined : "kg-error"} />
               <Button variant="outline" size="icon" aria-label="Increase quantity"
-                disabled={!price || price.kg >= batch.availableKg} onClick={() => setQuantity(String(Number(quantity) + 1))}><Plus /></Button>
+                disabled={busy || !price || price.kg >= batch.availableKg} onClick={() => setQuantity(String(Number(quantity) + 1))}><Plus /></Button>
             </div>
           </div>
           <div aria-live="polite" className="my-5">
@@ -124,7 +162,7 @@ export function PreOrder({ batch, initialKg }: { batch: OrderBatch; initialKg: s
           {!user && price ? (
             <Button className="w-full" asChild><Link href={login}>Pre-order Now</Link></Button>
           ) : user && expanded ? (
-            <DeliveryForm buyer={user} total={price?.total} />
+            <DeliveryForm buyer={user} price={price} batchId={batch._id} busy={busy} setBusy={setBusy} />
           ) : (
             <Button className="w-full" disabled={!price} onClick={() => setExpanded(true)}>Pre-order Now</Button>
           )}

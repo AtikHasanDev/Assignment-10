@@ -18,7 +18,8 @@ export default function Dashboard() {
           Your account is waiting for admin verification. You can create batches after you are verified.
         </p>
       )}
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
+        {(!user.role || user.role === "user") && <Button asChild><Link href="/dashboard/user/orders">My Orders</Link></Button>}
         <Button asChild><Link href="/">Back to home</Link></Button>
         <Button variant="outline" onClick={logout}>Sign out</Button>
       </div>

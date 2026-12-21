@@ -1,0 +1,43 @@
+export type BuyerOrder = {
+  tranId: string;
+  batchId: string;
+  batchTitle: string;
+  quantityKg: number;
+  totalAmount: number;
+  farmName: string;
+  harvestDate: string;
+  image: string;
+  status: "pending" | "confirmed" | "dispatched" | "delivered" | "cancelled" | "failed";
+  paymentStatus: "paid" | "unpaid" | "refund_pending";
+};
+
+export const transactionId = /^[a-f0-9]{28}$/;
+
+export function checkoutDestination(response: { GatewayPageURL: string; totalAmount: number }, expected: number) {
+  if (response.totalAmount !== expected) throw new Error("Price changed");
+  const url = new URL(response.GatewayPageURL);
+  if (url.origin !== "https://sandbox.sslcommerz.com" || url.protocol !== "https:" || url.username || url.password) {
+    throw new Error("Unexpected checkout destination");
+  }
+  return url.href;
+}
+
+// The callback path is a hint. Only the authenticated order can confirm payment.
+export function paymentOutcome(order: Pick<BuyerOrder, "paymentStatus" | "status">, path: string) {
+  if (order.paymentStatus === "refund_pending") return "refund";
+  if (order.paymentStatus === "paid") return "paid";
+  if (order.status === "failed") return path === "cancel" ? "cancel" : "fail";
+  return "pending";
+}
+
+export function checkoutError(status?: number) {
+  switch (status) {
+    case 400: return "Check your delivery details and quantity.";
+    case 401: return "Please sign in again to continue.";
+    case 403: return "Only buyers can place orders.";
+    case 404:
+    case 409: return "This harvest or quantity is no longer available. Refresh the batch before trying again.";
+    case 503: return "Sandbox checkout is not configured yet. No order was placed.";
+    default: return "We couldn’t open checkout. Check My Orders before trying again.";
+  }
+}
