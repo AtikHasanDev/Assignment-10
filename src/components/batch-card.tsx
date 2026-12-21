@@ -35,11 +35,15 @@ export function BatchCard({ batch }: { batch: Batch }) {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-sm text-primary">
           <span><strong className="text-xl">৳{batch.pricePerKg}</strong> / kg</span>
-          {batch.availableKg > 0 ? batch.availableKg + " kg available" : "Sold Out"}
+          {batch.availableKg > 0 ? batch.availableKg + " kg available" :
+            <span className="rounded-full bg-accent px-3 py-1 font-semibold text-accent-foreground">Sold Out</span>}
         </div>
-        <Button asChild>
-          <Link href={`/batches/${batch._id}`}>View Details<span className="sr-only"> for {batch.title}</span></Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {batch.availableKg <= 0 && <Button variant="outline" className="grow px-3" disabled>Pre-order</Button>}
+          <Button asChild className="grow px-3">
+            <Link href={`/batches/${batch._id}`}>View Details<span className="sr-only"> for {batch.title}</span></Link>
+          </Button>
+        </div>
       </div>
     </motion.article>
   );
