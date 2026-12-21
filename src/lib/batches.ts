@@ -39,7 +39,7 @@ export type ManagedBatch = Batch & {
 };
 
 export function batchActions(batch: Pick<ManagedBatch, "status" | "totalKg" | "availableKg">) {
-  const sold = batch.totalKg - batch.availableKg;
+  const { sold } = batchSales(batch);
   return {
     sold,
     canEdit: batch.status === "open",
@@ -50,4 +50,15 @@ export function batchActions(batch: Pick<ManagedBatch, "status" | "totalKg" | "a
 
 export function harvestInput(value: string) {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Dhaka" }).format(new Date(value));
+}
+
+export type AdminBatch = ManagedBatch & { operatorName: string };
+
+export function adminBatchPath(status: string) {
+  return status ? "/api/admin/batches?status=" + encodeURIComponent(status) : "/api/admin/batches";
+}
+
+export function batchSales(batch: Pick<ManagedBatch, "totalKg" | "availableKg">) {
+  const sold = batch.totalKg - batch.availableKg;
+  return { sold, percent: batch.totalKg ? (sold / batch.totalKg) * 100 : 0 };
 }

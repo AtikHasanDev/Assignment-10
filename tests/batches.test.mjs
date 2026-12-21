@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { batchActions, harvestInput, latestAvailable, harvestDate } from "../src/lib/batches.ts";
+import { adminBatchPath, batchSales, batchActions, harvestInput, latestAvailable, harvestDate } from "../src/lib/batches.ts";
 
 const batch = (_id, availableKg = 1, status = "open") => ({ _id, status, availableKg });
 
@@ -36,4 +36,17 @@ test("operator controls respect sales, transitions and final states", () => {
 
 test("operator edit date uses the Bangladesh harvest day", () => {
   assert.equal(harvestInput("2026-12-31T18:00:00.000Z"), "2027-01-01");
+});
+
+test("admin monitoring omits the filter for all batches and uses server status values", () => {
+  assert.equal(adminBatchPath(""), "/api/admin/batches");
+  for (const status of ["open", "dispatched", "delivered", "cancelled"]) {
+    assert.equal(adminBatchPath(status), "/api/admin/batches?status=" + status);
+  }
+});
+
+test("harvest progress reflects untouched, partially sold and sold-out stock", () => {
+  for (const [availableKg, sold, percent] of [[200, 0, 0], [75, 125, 62.5], [0, 200, 100]]) {
+    assert.deepEqual(batchSales({ totalKg: 200, availableKg }), { sold, percent });
+  }
 });

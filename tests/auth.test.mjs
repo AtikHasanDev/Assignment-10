@@ -88,3 +88,11 @@ test("buyer histories require a buyer session", () => {
     assert.equal(routeDecision(path, "admin"), "dashboard");
   }
 });
+
+test("only admins can open All Batches", () => {
+  const path = "/dashboard/admin/batches";
+  assert.equal(routeDecision(path), "login");
+  assert.equal(routeDecision(path, "admin"), "allow");
+  assert.equal(routeDecision(path, "operator"), "dashboard");
+  assert.equal(routeDecision(path, "user"), "dashboard");
+});

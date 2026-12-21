@@ -29,7 +29,7 @@ function menu(account: Account): Item[] {
     admin: [
       { label: "Manage Crops", icon: Sprout, href: root + "/crops" },
       { label: "Manage Users", icon: Users, href: root + "/users" },
-      { label: "All Batches", icon: Layers },
+      { label: "All Batches", icon: Layers, href: root + "/batches" },
       { label: "Transactions", icon: Receipt },
     ],
   };

@@ -7,6 +7,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { isAxiosError } from "axios";
 import { Button } from "@/components/ui/button";
+import { BatchStatus } from "@/components/dashboard/batch-status";
 import { BatchForm } from "@/components/dashboard/batch-form";
 import { useManagedBatches } from "@/components/dashboard/use-managed-batches";
 import { useAuth } from "@/providers/auth-provider";
@@ -22,10 +23,6 @@ const warnings = {
   delivered: "Dispatched orders will also be marked delivered. This is the final status.",
   cancelled: "Confirmed orders will be cancelled. Paid orders will become Refund Pending. This cannot be undone.",
   delete: "This permanently removes the batch. Batches with confirmed orders cannot be deleted.",
-};
-const badges = {
-  open: "bg-green-100 text-green-900", dispatched: "bg-blue-100 text-blue-900",
-  delivered: "bg-indigo-100 text-indigo-900", cancelled: "bg-orange-100 text-orange-900",
 };
 type Action = keyof typeof labels;
 type Selection = { batch: ManagedBatch; action: Action };
@@ -104,7 +101,7 @@ export default function MyBatches() {
                   <h2 className="text-lg">{batch.title}</h2>
                   <p className="text-sm text-muted-foreground">{batch.cropName} · {batch.district}</p>
                 </div>
-                <span className={"rounded-full px-3 py-1 text-sm font-medium capitalize " + badges[batch.status]}>{batch.status}</span>
+                <BatchStatus status={batch.status} />
               </div>
               <dl className="my-5 grid grid-cols-2 gap-4 rounded-xl bg-secondary p-4 text-sm sm:grid-cols-3">
                 <div><dt>Harvest date</dt><dd className="font-semibold">{harvestDate.format(new Date(batch.harvestDate))}</dd></div>
