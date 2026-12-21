@@ -28,7 +28,7 @@ function menu(account: Account): Item[] {
     ],
     admin: [
       { label: "Manage Crops", icon: Sprout, href: root + "/crops" },
-      { label: "Manage Users", icon: Users },
+      { label: "Manage Users", icon: Users, href: root + "/users" },
       { label: "All Batches", icon: Layers },
       { label: "Transactions", icon: Receipt },
     ],
