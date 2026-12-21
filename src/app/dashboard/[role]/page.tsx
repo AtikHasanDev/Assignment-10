@@ -1,5 +1,6 @@
 "use client";
 
+import { OverviewStats } from "@/components/dashboard/overview-stats";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useAuth } from "@/providers/auth-provider";
@@ -26,6 +27,7 @@ export default function Dashboard() {
           </Button>
         </div>
       </section>
+      <OverviewStats role={user.role ?? "user"} email={user.email} />
     </>
   );
 }
