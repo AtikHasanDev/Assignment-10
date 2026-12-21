@@ -63,3 +63,15 @@ export function paymentHistory(payments: BuyerPayment[], orders: BuyerOrder[] = 
     };
   });
 }
+
+export type AdminPayment = BuyerPayment & { buyerEmail: string; operatorEmail: string };
+
+export function transactionSummary(payments: AdminPayment[], status: string) {
+  // Match the admin overview: gross VALID payments, summed in whole poisha.
+  const poisha = payments.reduce((sum, payment) =>
+    payment.status === "VALID" ? sum + Math.round(payment.amount * 100) : sum, 0);
+  return {
+    totalRevenue: poisha / 100,
+    rows: status ? payments.filter(payment => payment.status === status) : payments,
+  };
+}

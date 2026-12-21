@@ -30,7 +30,7 @@ function menu(account: Account): Item[] {
       { label: "Manage Crops", icon: Sprout, href: root + "/crops" },
       { label: "Manage Users", icon: Users, href: root + "/users" },
       { label: "All Batches", icon: Layers, href: root + "/batches" },
-      { label: "Transactions", icon: Receipt },
+      { label: "Transactions", icon: Receipt, href: root + "/transactions" },
     ],
   };
   return [

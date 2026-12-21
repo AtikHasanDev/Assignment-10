@@ -3,20 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { paymentBadges, paymentDate } from "@/components/dashboard/payment-display";
 import { useBuyerOrders } from "@/components/dashboard/use-buyer-orders";
 import { Button } from "@/components/ui/button";
 import { paymentHistory, type BuyerPayment } from "@/lib/checkout";
 import { bdt } from "@/lib/dashboard";
 import { useAuth } from "@/providers/auth-provider";
 
-const badges = {
-  VALID: "bg-emerald-100 text-emerald-900",
-  FAILED: "bg-red-100 text-red-900",
-  CANCELLED: "bg-orange-100 text-orange-900",
-};
-const date = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Asia/Dhaka", dateStyle: "medium", timeStyle: "short",
-});
 
 export default function PaymentHistory() {
   const { api, user } = useAuth();
@@ -39,7 +32,7 @@ export default function PaymentHistory() {
         <select aria-label="Payment status" className="rounded-xl border bg-card p-3"
           value={status} onChange={event => setStatus(event.target.value)}>
           <option value="">All payments</option>
-          {Object.keys(badges).map(name => <option key={name}>{name}</option>)}
+          {Object.keys(paymentBadges).map(name => <option key={name}>{name}</option>)}
         </select>
       </div>
       {isPending && <p role="status">Loading payments…</p>}
@@ -70,14 +63,14 @@ export default function PaymentHistory() {
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <strong className="text-lg tabular-nums">{bdt.format(row.amount)}</strong>
-                    <span className={"rounded-full px-3 py-1 text-xs font-semibold " + badges[row.status]}>{row.status}</span>
+                    <span className={"rounded-full px-3 py-1 text-xs font-semibold " + paymentBadges[row.status]}>{row.status}</span>
                     {row.refundPending && <span className="rounded-full bg-purple-100 px-3 py-1 text-xs font-medium text-purple-900">Refund pending</span>}
                   </div>
                 </div>
                 <dl className="mt-4 grid gap-4 border-t pt-4 text-sm md:grid-cols-[2fr_1fr_1fr]">
                   <div><dt className="text-muted-foreground">Transaction ID</dt><dd className="select-all font-mono">{row.tranId}</dd></div>
                   <div><dt className="text-muted-foreground">Method</dt><dd>{row.cardType?.trim() || "Not recorded"}</dd></div>
-                  <div><dt className="text-muted-foreground">Date</dt><dd><time dateTime={row.createdAt}>{date.format(new Date(row.createdAt))}</time></dd></div>
+                  <div><dt className="text-muted-foreground">Date</dt><dd><time dateTime={row.createdAt}>{paymentDate.format(new Date(row.createdAt))}</time></dd></div>
                 </dl>
               </li>
             ))}

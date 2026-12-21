@@ -96,3 +96,11 @@ test("only admins can open All Batches", () => {
   assert.equal(routeDecision(path, "operator"), "dashboard");
   assert.equal(routeDecision(path, "user"), "dashboard");
 });
+
+test("transactions are restricted to admins", () => {
+  const path = "/dashboard/admin/transactions";
+  assert.equal(routeDecision(path), "login");
+  assert.equal(routeDecision(path, "admin"), "allow");
+  assert.equal(routeDecision(path, "user"), "dashboard");
+  assert.equal(routeDecision(path, "operator"), "dashboard");
+});
