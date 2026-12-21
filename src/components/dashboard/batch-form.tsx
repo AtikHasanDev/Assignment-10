@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { toast } from "sonner";
+import { DescriptionWriter } from "./description-writer";
 import { Button } from "@/components/ui/button";
 import { publicApi } from "@/lib/api";
 import { batchActions, harvestInput, type ManagedBatch } from "@/lib/batches";
@@ -28,6 +29,9 @@ export function BatchForm({ batch, onClose }: { batch?: ManagedBatch; onClose?: 
   const verified = user?.role === "operator" && user.isVerified === true;
   const router = useRouter();
   const cache = useQueryClient();
+  const [cropId, setCropId] = useState("");
+  const [district, setDistrict] = useState(batch?.district || user?.district || "");
+  const [description, setDescription] = useState(batch?.description || "");
   const [preview, setPreview] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
@@ -118,7 +122,7 @@ export function BatchForm({ batch, onClose }: { batch?: ManagedBatch; onClose?: 
               {batch ? <>
                 <input type="hidden" name="cropId" value={batch.cropId} />
                 <input className={field} readOnly value={batch.cropName} />
-              </> : <select name="cropId" className={field} required defaultValue="">
+              </> : <select name="cropId" className={field} required value={cropId} onChange={event => setCropId(event.target.value)}>
                 <option value="">{crops.isPending ? "Loading crops…" : "Choose a crop"}</option>
                 {crops.data?.map(crop => <option key={crop._id} value={crop._id}>{crop.name}</option>)}
               </select>}
@@ -126,18 +130,19 @@ export function BatchForm({ batch, onClose }: { batch?: ManagedBatch; onClose?: 
             <label>Batch title
               <input name="title" defaultValue={batch?.title} className={field} required maxLength={160} placeholder="Rajshahi Himsagar mangoes" />
             </label>
-            <label className="sm:col-span-2">Description
-              <textarea name="description" defaultValue={batch?.description} className={field} rows={4} required maxLength={3000}
-                placeholder="Describe the variety, growing conditions and packaging." />
-            </label>
             <label>District
-              <select key={districts.data ? "ready" : "waiting"} name="district" className={field} required defaultValue={batch?.district || user.district || ""}>
+              <select key={districts.data ? "ready" : "waiting"} name="district" className={field} required value={district} onChange={event => setDistrict(event.target.value)}>
                 <option value="">{districts.isPending ? "Loading districts…" : "Choose a district"}</option>
                 {districts.data?.map(name => <option key={name}>{name}</option>)}
               </select>
             </label>
             <label>Harvest date (Bangladesh)
               <input name="harvestDate" type="date" defaultValue={original} min={original && original < earliestHarvest() ? original : earliestHarvest()} required className={field} />
+            </label>
+            {!batch && <DescriptionWriter key={cropId + district} cropId={cropId} district={district} onInsert={setDescription} />}
+            <label className="sm:col-span-2">Description
+              <textarea name="description" value={description} onChange={event => setDescription(event.target.value)} className={field} rows={4} required maxLength={3000}
+                placeholder="Describe the variety, growing conditions and packaging." />
             </label>
             {(districts.isError || (!batch && (crops.isError || crops.data?.length === 0))) && (
               <div className="flex flex-wrap items-center gap-3 sm:col-span-2" role="alert">

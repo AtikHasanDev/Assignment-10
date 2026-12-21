@@ -30,3 +30,9 @@ Run the API on port 5000 alongside the client. Use localhost for both so the bro
 - In client components, use useAuth() for the current user, pending state, refresh, logout and session-scoped Axios client. Use api.get("/api/auth/me") for protected data and publicApi for public data.
 - The auth provider waits for session restoration before redirecting private routes. The server enforces permissions on every protected API request.
 - Run npm test on Node.js 24 for routing and token handling tests.
+
+## Gemini description writer
+
+Verified operators can open **Dashboard → Add a Batch**, choose a crop and district, and expand **Draft a description with Gemini**. Add optional harvest notes without personal details, then generate a draft. Review its accuracy and choose **Replace description** to insert it. You can edit the text before publishing or write manually if Gemini is unavailable.
+
+The client calls the protected Express endpoint `POST /api/ai/batch-description`. Configure Gemini in the server repository only. No Gemini key belongs in the frontend.
