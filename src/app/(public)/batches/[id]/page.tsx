@@ -1,3 +1,4 @@
+import { KitchenTips } from "@/components/kitchen-tips";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -55,6 +56,7 @@ export default async function BatchDetails({ params, searchParams }: {
           </dl>
           <PreOrder key={id + initialKg} batch={batch} initialKg={initialKg} />
         </div>
+        <KitchenTips key={id} batchId={id} />
       </article>
     </main>
   );

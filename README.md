@@ -36,3 +36,9 @@ Run the API on port 5000 alongside the client. Use localhost for both so the bro
 Verified operators can open **Dashboard → Add a Batch**, choose a crop and district, and expand **Draft a description with Gemini**. Add optional harvest notes without personal details, then generate a draft. Review its accuracy and choose **Replace description** to insert it. You can edit the text before publishing or write manually if Gemini is unavailable.
 
 The client calls the protected Express endpoint `POST /api/ai/batch-description`. Configure Gemini in the server repository only. No Gemini key belongs in the frontend.
+
+## Gemini storage tips and recipes
+
+Sign in as a buyer and open **Harvest Batches → View Details** or a paid order under **Dashboard → My Orders**. Choose **Get Gemini tips** for storage recommendations and two simple recipes with ingredients and instructions. Generation is optional and never changes an order.
+
+The client sends a batch ID to the protected Express endpoint POST /api/ai/kitchen-tips. Only the crop name and category are shared with Gemini. The server uses the existing Gemini configuration. If the quota is exhausted, try again later.

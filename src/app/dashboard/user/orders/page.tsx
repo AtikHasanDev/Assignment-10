@@ -1,6 +1,7 @@
 "use client";
 import { Skeleton } from "@/components/ui/skeleton";
 
+import { KitchenTips } from "@/components/kitchen-tips";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -69,6 +70,7 @@ export default function MyOrders() {
                 <span className={`rounded-full px-3 py-1 ${statuses[order.status]}`}><span className="sr-only">Order status </span>{order.status}</span>
                 <span className={`rounded-full px-3 py-1 ${payments[order.paymentStatus]}`}><span className="sr-only">Payment status </span>{order.paymentStatus.replace("_", " ")}</span>
               </div>
+              {order.paymentStatus === "paid" && <KitchenTips batchId={order.batchId} />}
             </li>
           ))}
         </ul>
