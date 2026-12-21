@@ -1,3 +1,4 @@
+import { HowItWorks } from "@/components/home/how-it-works";
 import { OpenHarvests } from "@/components/home/open-harvests";
 import { HarvestHero } from "@/components/home/harvest-hero";
 
@@ -6,6 +7,7 @@ export default function Home() {
     <main>
       <HarvestHero />
       <OpenHarvests />
+      <HowItWorks />
     </main>
   );
 }
