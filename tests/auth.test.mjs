@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer } from "node:http";
 import test from "node:test";
-import { signup, credentials } from "../src/lib/auth/form.ts";
+import { signup, credentials, profileChanges } from "../src/lib/auth/form.ts";
 import { createProtectedApi } from "../src/lib/api.ts";
 import { afterLogin, routeDecision } from "../src/lib/auth/routes.ts";
 
@@ -103,4 +103,35 @@ test("transactions are restricted to admins", () => {
   assert.equal(routeDecision(path, "admin"), "allow");
   assert.equal(routeDecision(path, "user"), "dashboard");
   assert.equal(routeDecision(path, "operator"), "dashboard");
+});
+
+test("profile submits only changed editable fields for the signed-in role", () => {
+  const data = new FormData();
+  for (const [name, value] of Object.entries({
+    name: " New Name ", role: "admin", email: "other@example.com", isVerified: "true",
+    district: "Dhaka", phone: "01712345678", address: "", farmName: " River Farm ",
+  })) data.set(name, value);
+  for (const role of ["operator", "user", "admin"]) {
+    const result = profileChanges({ name: "Old", district: "Dhaka", role, address: "Old address" }, data);
+    assert.deepEqual(result.data, {
+      name: "New Name", phone: "01712345678", address: "",
+      ...(role === "operator" ? { farmName: "River Farm" } : {}),
+    });
+  }
+});
+
+test("profile allows unchanged optional contact fields and rejects invalid edits", () => {
+  const account = { name: "Buyer" };
+  const form = new FormData();
+  form.set("phone", "");
+  form.set("name", "Buyer");
+  assert.deepEqual(profileChanges(account, form).data, {});
+  form.set("phone", "123");
+  assert.equal(profileChanges(account, form).success, false);
+  form.set("phone", "");
+  form.set("name", " ");
+  assert.equal(profileChanges(account, form).success, false);
+  form.set("name", "Farmer");
+  form.set("farmName", " ");
+  assert.equal(profileChanges({ ...account, role: "operator", farmName: "Farm" }, form).success, false);
 });

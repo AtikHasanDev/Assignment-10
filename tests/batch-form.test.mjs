@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { batchSchema, batchFields, earliestHarvest, photoError } from "../src/lib/batch-form.ts";
+import { batchSchema, batchFields, earliestHarvest } from "../src/lib/batch-form.ts";
+import { photoError } from "../src/lib/photo.ts";
 
 test("earliest harvest advances at Bangladesh midnight", () => {
   assert.equal(earliestHarvest(Date.parse("2026-12-31T17:59:59Z")), "2027-01-01");

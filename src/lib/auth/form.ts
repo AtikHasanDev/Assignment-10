@@ -17,3 +17,30 @@ export const signup = credentials.extend({
 }).refine(data => data.role !== "operator" || !!data.farmName, {
   path: ["farmName"], message: "Enter your farm or group name.",
 });
+
+type ProfileValues = {
+  name: string;
+  role?: string | null;
+  phone?: string | null;
+  district?: string | null;
+  address?: string | null;
+  farmName?: string | null;
+};
+
+const editable = z.object({
+  name: signup.shape.name,
+  phone: signup.shape.phone,
+  district: signup.shape.district,
+  address: z.string().trim().max(500),
+  farmName: z.string().trim().min(1, "Enter your farm or group name.").max(120),
+}).partial();
+
+export function profileChanges(current: ProfileValues, form: FormData) {
+  const changes: Record<string, string> = {};
+  for (const key of editable.keyof().options) {
+    if (key === "farmName" && current.role !== "operator") continue;
+    const value = form.get(key);
+    if (typeof value === "string" && value.trim() !== (current[key] ?? "")) changes[key] = value.trim();
+  }
+  return editable.safeParse(changes);
+}

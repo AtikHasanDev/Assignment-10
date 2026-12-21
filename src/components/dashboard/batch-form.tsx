@@ -8,7 +8,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { publicApi } from "@/lib/api";
 import { batchActions, harvestInput, type ManagedBatch } from "@/lib/batches";
-import { batchSchema, earliestHarvest, photoError } from "@/lib/batch-form";
+import { batchSchema, earliestHarvest } from "@/lib/batch-form";
+import { photoError } from "@/lib/photo";
 import { useAuth } from "@/providers/auth-provider";
 
 const field = "mt-2 block w-full min-w-0 rounded-xl border bg-background p-3 font-normal focus-visible:outline-primary";
