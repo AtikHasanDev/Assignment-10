@@ -41,11 +41,11 @@ export function Footer() {
             ))}
           </nav>
           <div className="col-span-2 lg:col-span-1">
-            <h2 className="mb-5 text-base text-white">Contact <span className="text-xs font-normal text-green-100">(demo)</span></h2>
-            <address className="grid gap-4 not-italic [&>*]:flex [&>*]:items-center [&>*]:gap-3 [&_svg]:size-4 [&_svg]:text-accent">
-              <a href="mailto:hello@krishihaat.example.com"><Mail />hello@krishihaat.example.com</a>
-              <span><Phone />+880 1XXX XXX XXX</span>
-              <span><MapPin />Dhanmondi, Dhaka, Bangladesh</span>
+            <h2 className="mb-5 text-base text-white">Contact Atik Hasan</h2>
+            <address className="grid gap-4 wrap-anywhere not-italic [&>*]:flex [&>*]:items-center [&>*]:gap-3 [&_svg]:size-4 [&_svg]:text-accent">
+              <a href="mailto:atikhasan.inbox@gmail.com"><Mail />atikhasan.inbox@gmail.com</a>
+              <a href="tel:+8801303783098"><Phone />01303783098</a>
+              <span><MapPin />Dhaka, Bangladesh (demo)</span>
             </address>
           </div>
         </div>
