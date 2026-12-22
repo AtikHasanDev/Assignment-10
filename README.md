@@ -1,6 +1,31 @@
-# KrishiHaat client
+# KrishiHaat
 
-A farm-to-home marketplace for pre-ordering seasonal produce in Bangladesh.
+[Live marketplace](https://krishihaat-atikhasan.vercel.app) · [Client source](https://github.com/AtikHasanDev/Assignment-10) · [API source](https://github.com/AtikHasanDev/Assignment-10-server) · [API readiness](https://krishihaat-api-j0na.onrender.com/api/health/ready)
+
+KrishiHaat connects buyers in Bangladesh with farmer groups before harvest. Buyers choose a farm, reserve produce by the kilogram and track delivery. The demo uses SSLCommerz sandbox payments. No money changes hands.
+
+
+
+| Role | Demo email | What to try |
+| --- | --- | --- |
+| Admin | admin@krishihaat.example.com | Explore revenue in the interactive chart, filter transactions, inspect batches, manage crops and verify operators. |
+| Verified operator | operator@krishihaat.example.com | Open My Batches to see buyers and harvest progress. Use Add a Batch to preview the Gemini writer and image upload. |
+| Buyer | buyer@krishihaat.example.com | Compare batches, review delivery charges, try sandbox checkout and compare My Orders with Payment History. |
+
+All roles can update their profile and photo. The public site and dashboard share a light and dark theme.
+
+## Marketplace and checkout
+
+1. Browse the six latest available harvests or explore seasonal crops on the homepage.
+2. Open [Harvest Batches](https://krishihaat-atikhasan.vercel.app/batches). Search by crop or title, filter by category and district, then sort by price or harvest date. The server returns nine results per page. Reloading preserves the URL filters.
+3. Choose a whole number of kilograms within the batch limits. Review the delivery address and total before entering the sandbox.
+4. After gateway validation, the server updates stock conditionally. A competing payment that can no longer be fulfilled appears as cancelled with a refund pending. Operators can dispatch, deliver or cancel a harvest and its associated orders.
+
+## Technology
+
+- Next.js App Router, React, TypeScript, Tailwind CSS, PostCSS, Radix Slot, Motion, Lucide React, next-themes and Sonner power the interface.
+- Better Auth handles email and Google sign-in. Axios and TanStack Query load API data. React Hook Form, Hookform Resolvers and Zod validate input. Recharts renders admin revenue.
+- See [package.json](package.json) for every dependency and version range. The Express API uses Mongoose, MongoDB transactions and aggregation, JWT authorization, ImgBB, Gemini and SSLCommerz.
 
 ## Local development
 
@@ -12,17 +37,17 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The starter page runs independently of the [Express API](https://github.com/AtikHasanDev/Assignment-10-server), which defaults to port 5000.
+Open [localhost:3000](http://localhost:3000). Start the [Express API](https://github.com/AtikHasanDev/Assignment-10-server) on port 5000 first. Use a separate development database with replica set support for checkout.
 
 Only public URLs belong in the `NEXT_PUBLIC_*` settings.
 
 ## Checks
 
-Run `npm run lint`, `npm run typecheck`, and `npm run build`. Use `npm start` to serve the production build.
+Run `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`. Use `npm start` to serve the production build.
 
 Built with Next.js App Router, React, TypeScript, Tailwind CSS and PostCSS.
 
-## Authentication foundation
+## Authentication
 
 Run the API on port 5000 alongside the client. Use localhost for both so the browser can send the session cookie. Set NEXT_PUBLIC_API_URL and NEXT_PUBLIC_AUTH_URL to the Express origin, without a trailing /api path.
 
