@@ -27,3 +27,20 @@ test("live checks enforce readiness and credentialed CORS", async () => {
   await assert.rejects(probe(true, "*", "true"), /CORS/);
   await assert.rejects(probe(true, site, "false"), /CORS/);
 });
+
+test("hosted auth stays on the site and proxies only auth paths to Express", async t => {
+  const { default: config } = await import("../next.config.mjs");
+  const previous = { ...process.env };
+  t.after(() => {
+    for (const key of Object.keys(env)) {
+      if (previous[key] === undefined) delete process.env[key];
+      else process.env[key] = previous[key];
+    }
+  });
+  Object.assign(process.env, env);
+  assert.deepEqual(await config.rewrites(), [
+    { source: "/api/auth/:path*", destination: api + "/api/auth/:path*" },
+  ]);
+  process.env.NEXT_PUBLIC_SITE_URL = "http://localhost:3000";
+  assert.deepEqual(await config.rewrites(), []);
+});

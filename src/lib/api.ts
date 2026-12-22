@@ -1,11 +1,14 @@
 import axios from "axios";
 
 export const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+// Hosted auth requests stay first-party via the Next.js rewrite, including token refresh.
+const site = process.env.NEXT_PUBLIC_SITE_URL;
+export const authUrl = site?.startsWith("https://") ? site : process.env.NEXT_PUBLIC_AUTH_URL || apiUrl;
 export const publicApi = axios.create({ baseURL: apiUrl, timeout: 15000 });
 
 export function createProtectedApi(onExpired: () => void, baseURL = apiUrl) {
   const options = { baseURL, withCredentials: true, timeout: 15000 };
-  const session = axios.create(options);
+  const session = axios.create({ ...options, baseURL: baseURL === apiUrl ? authUrl : baseURL });
   const api = axios.create(options);
   let cached: { value: string; refreshAt: number } | undefined;
   let pending: Promise<string> | undefined;

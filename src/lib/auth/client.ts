@@ -1,12 +1,12 @@
 import { createAuthClient } from "better-auth/react";
 import { inferAdditionalFields } from "better-auth/client/plugins";
-import { apiUrl } from "@/lib/api";
+import { authUrl } from "@/lib/api";
 import { afterLogin } from "./routes";
 
 const optionalText = { type: "string", required: false } as const;
 
 export const authClient = createAuthClient({
-  baseURL: process.env.NEXT_PUBLIC_AUTH_URL || apiUrl,
+  baseURL: authUrl,
   fetchOptions: { credentials: "include" },
   plugins: [
     inferAdditionalFields({
