@@ -15,7 +15,7 @@ import { credentials, signup } from "@/lib/auth/form";
 import { toast } from "sonner";
 
 type Fields = z.infer<typeof signup>;
-const control = "h-11 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-base font-normal outline-none placeholder:text-stone-400 focus:border-primary focus:ring-2 focus:ring-primary/15 aria-invalid:border-destructive";
+const control = "h-11 w-full min-w-0 rounded-lg border border-input bg-card px-3 text-base font-normal outline-none placeholder:text-stone-400 focus:border-primary focus:ring-2 focus:ring-primary/15 aria-invalid:border-destructive";
 
 function Field({ label, error, id, children }: {
   label: string; error?: string; id: string; children: React.ReactNode;
@@ -94,7 +94,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         {joining ? "Choose how you’ll use KrishiHaat." : "Sign in to your KrishiHaat account."}
       </p>
       {!joining && <>
-        <Button variant="outline" className="mt-7 w-full border-stone-300" onClick={googleLogin} disabled={busy}>
+        <Button variant="outline" className="mt-7 w-full border-input" onClick={googleLogin} disabled={busy}>
           {google ? <LoaderCircle className="animate-spin" /> :
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#4285f4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.7v3h3.8c2.3-2.1 3.6-5.2 3.6-8.9Z"/>
@@ -115,7 +115,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             {(["user", "operator"] as const).map(role => {
               const Icon = role === "user" ? ShoppingBasket : Tractor;
               return (
-                <label key={role} className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border bg-white p-3 text-sm font-semibold has-checked:border-primary has-checked:bg-secondary has-checked:text-primary has-focus-visible:ring-2">
+                <label key={role} className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border bg-card p-3 text-sm font-semibold has-checked:border-primary has-checked:bg-secondary has-checked:text-primary has-focus-visible:ring-2">
                   <input type="radio" {...bind("role")} value={role} className="sr-only" />
                   <Icon size={20} aria-hidden />{role === "user" ? "Buyer" : "Operator"}
                 </label>

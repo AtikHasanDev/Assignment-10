@@ -36,7 +36,7 @@ export function HowItWorks() {
               {index < steps.length - 1 && (
                 <span aria-hidden className="absolute top-14 -bottom-9 left-7 border-l border-dashed border-primary/40 lg:top-9 lg:bottom-auto lg:left-1/2 lg:w-full lg:border-t lg:border-l-0" />
               )}
-              <div className="relative grid size-14 shrink-0 place-items-center rounded-full bg-primary text-white lg:size-18">
+              <div className="relative grid size-14 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground lg:size-18">
                 <Icon aria-hidden className="size-7 lg:size-8" strokeWidth={1.7} />
                 <span aria-hidden className="absolute -top-1 -right-1 grid size-6 place-items-center rounded-full bg-accent text-xs font-bold text-accent-foreground">
                   {index + 1}

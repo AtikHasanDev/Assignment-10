@@ -28,6 +28,25 @@
   --radius: 0.75rem;
 }
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root.dark {
+  --background: #101b15;
+  --foreground: #eef5ed;
+  --primary: #99dfa9;
+  --primary-foreground: #102d1c;
+  --secondary: #253f30;
+  --secondary-foreground: #c2ebc7;
+  --muted: #223329;
+  --muted-foreground: #b2c6b8;
+  --card: #18291f;
+  --popover: #1d3025;
+  --border: #365042;
+  --input: #718c79;
+  --ring: #92da9c;
+  --destructive: #ff9990;
+}
+
 @theme inline {
   --font-sans: "Inter Variable", Arial, sans-serif;
   --font-heading: "Plus Jakarta Sans Variable", Arial, sans-serif;

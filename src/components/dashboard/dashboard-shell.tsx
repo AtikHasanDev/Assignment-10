@@ -1,5 +1,7 @@
 "use client";
 
+import { ThemeSlider } from "@/components/ui/theme-slider";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -74,7 +76,7 @@ export function DashboardShell({ account, children, logout }: ShellProps) {
             return href ? (
               <Link key={label} href={href} title={small ? label : undefined} onClick={close}
                 aria-current={active ? "page" : undefined}
-                className={cn(row, active ? "bg-primary text-white" : "hover:bg-secondary")}>
+                className={cn(row, active ? "bg-primary text-primary-foreground" : "hover:bg-secondary")}>
                 {content}
               </Link>
             ) : (
@@ -117,14 +119,15 @@ export function DashboardShell({ account, children, logout }: ShellProps) {
           <Link href="/" className="flex min-h-11 min-w-11 items-center justify-center gap-2 p-2 text-sm font-semibold text-primary hover:underline">
             <House size={18} aria-hidden /><span className="max-sm:sr-only">Home</span>
           </Link>
-          <Link href="/dashboard/profile" className="ml-auto flex min-w-0 items-center gap-3 rounded-xl p-1 hover:bg-muted">
+          <div className="ml-auto"><ThemeSlider /></div>
+          <Link href="/dashboard/profile" className="flex min-w-0 items-center gap-3 rounded-xl p-1 hover:bg-muted">
             <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-secondary font-bold text-primary">
               {account.image && failed !== account.image ?
                 // eslint-disable-next-line @next/next/no-img-element -- Uploaded photos and OAuth avatars use different hosts.
                 <img src={account.image} alt="" referrerPolicy="no-referrer" className="size-full object-cover" onError={() => setFailed(account.image ?? undefined)} />
                 : account.name.trim().slice(0, 1).toUpperCase()}
             </span>
-            <span className="min-w-0 text-sm"><strong className="block truncate">{account.name}</strong>
+            <span className="min-w-0 text-sm max-[420px]:sr-only"><strong className="block truncate">{account.name}</strong>
               <span className="text-xs text-muted-foreground">{role}</span>
             </span>
           </Link>

@@ -27,7 +27,7 @@ export function HarvestHero() {
         </p>
         <h1
           id="harvest-title"
-          className="mt-5 max-w-[680px] bg-linear-to-r from-black to-[#666] bg-clip-text text-[clamp(2.15rem,9vw,3.75rem)] leading-[1.08] font-extrabold tracking-[-0.055em] text-transparent md:text-[clamp(2.5rem,5.45vw,4.5rem)] forced-colors:text-current"
+          className="mt-5 max-w-[680px] bg-linear-to-r from-black to-[#666] dark:from-foreground dark:to-primary bg-clip-text text-[clamp(2.15rem,9vw,3.75rem)] leading-[1.08] font-extrabold tracking-[-0.055em] text-transparent md:text-[clamp(2.5rem,5.45vw,4.5rem)] forced-colors:text-current"
         >
           Pre-order your<br />
           harvest straight<br />
