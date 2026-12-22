@@ -11,7 +11,7 @@ import type { BuyerOrder } from "@/lib/checkout";
 import { bdt } from "@/lib/dashboard";
 
 type Order = BuyerOrder & {
-  buyerName: string; buyerPhone: string; deliveryDistrict: string; deliveryAddress: string;
+  buyerName: string; buyerPhone: string; deliveryDistrict: string; deliveryPostcode?: string; deliveryAddress: string;
 };
 
 export default function BatchOrders() {
@@ -52,7 +52,7 @@ export default function BatchOrders() {
                   <div>
                     <h2 className="text-lg">{row.buyerName}</h2>
                     <p>{row.buyerPhone}</p>
-                    <p>{row.deliveryAddress} · {row.deliveryDistrict}</p>
+                    <p>{row.deliveryAddress} · {row.deliveryDistrict} {row.deliveryPostcode}</p>
                   </div>
                   <div>
                     <strong>{row.quantityKg} kg · {bdt.format(row.totalAmount)}</strong>

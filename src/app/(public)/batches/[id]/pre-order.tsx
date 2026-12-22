@@ -32,9 +32,9 @@ function DeliveryForm({ buyer, price, batchId, busy, setBusy }: {
     setBusy(true);
     setError("");
     try {
-      const [buyerPhone, deliveryAddress, deliveryDistrict] = review;
+      const [buyerPhone, deliveryAddress, deliveryDistrict, deliveryPostcode] = review;
       const { data } = await api.post("/api/orders", {
-        batchId, quantityKg: price.kg, buyerPhone, deliveryAddress, deliveryDistrict,
+        batchId, quantityKg: price.kg, buyerPhone, deliveryAddress, deliveryDistrict, deliveryPostcode,
       }, { timeout: 30000 });
       if (data?.totalAmount !== price.total) {
         setError("The price changed. Refresh this batch to review the new total before paying.");
@@ -59,7 +59,7 @@ function DeliveryForm({ buyer, price, batchId, busy, setBusy }: {
       event.preventDefault();
       if (!price || busy || review.length) return;
       const fields = new FormData(event.currentTarget);
-      setReview(["phone", "address", "district"].map(key => String(fields.get(key)).trim()));
+      setReview(["phone", "address", "district", "postcode"].map(key => String(fields.get(key)).trim()));
     }}>
       <h2 className="text-xl">Delivery details</h2>
       <fieldset className={review.length ? "hidden" : "grid min-w-0 gap-4"}>
@@ -78,6 +78,10 @@ function DeliveryForm({ buyer, price, batchId, busy, setBusy }: {
           </select>
         </label>
         {districts.isError && <Button type="button" variant="outline" onClick={() => districts.refetch()}>Retry districts</Button>}
+        <label>Delivery postcode
+          <input className={field} name="postcode" inputMode="numeric" autoComplete="postal-code"
+            required pattern="[0-9]{4}" maxLength={4} title="Enter a four-digit postcode" placeholder="1000" />
+        </label>
         <label>Delivery address
           <textarea name="address" required className={field} autoComplete="street-address"
             defaultValue={buyer.address ?? ""} maxLength={500}
